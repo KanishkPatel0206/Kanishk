@@ -123,6 +123,10 @@ h2 { font-size: clamp(1.85rem, 3.2vw, 2.5rem); line-height: 1.15; margin-bottom:
 .link:hover { text-decoration: underline; }
 code { background: var(--acc-soft); color: var(--acc); padding: 1px 5px; border-radius: 4px; font-size: 0.88em; }
 
+.card-wide { display: grid; grid-template-columns: 1.05fr 1fr; align-items: stretch; }
+.card-wide .media img { height: 100%; min-height: 260px; max-height: 320px; }
+.card-wide .card-body { display: flex; flex-direction: column; justify-content: center; }
+
 .inter-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; }
 .inter-grid p { color: var(--mut); margin-top: 10px; }
 .inter-grid strong { color: var(--fg); }
@@ -143,7 +147,8 @@ code { background: var(--acc-soft); color: var(--acc); padding: 1px 5px; border-
 .footer a { color: var(--acc); text-decoration: none; }
 
 @media (max-width: 900px) {
-  .hero-grid, .grid-2, .inter-grid, .grid-3 { grid-template-columns: 1fr; }
+  .hero-grid, .grid-2, .card-wide, .inter-grid, .grid-3 { grid-template-columns: 1fr; }
+  .card-wide .media img { height: 260px; min-height: 0; }
   .sig { font-size: 1.45rem; white-space: nowrap; }
   .sig svg { width: 22px; height: 22px; }
   nav { gap: 12px; font-size: 0.84rem; white-space: nowrap; }
