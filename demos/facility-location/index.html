@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Facility location: India footwear network</title>
+<style>
+  :root {
+    --paper: #f2f4f3;
+    --sheet: #fafbfb;
+    --ink: #162126;
+    --muted: #56656c;
+    --rule: #d3dbdf;
+    --rule-strong: #9fb0b8;
+    --cobalt: #1d4e89;
+    --signal: #b45309;
+    --pine: #1b6b52;
+    --crimson: #9f2a3b;
+    --font-sans: "Bahnschrift", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:focus-visible, input:focus-visible, tr:focus-visible, a:focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 2px;
+  }
+
+  .shell {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 24px 48px;
+  }
+
+  .masthead {
+    padding: 20px 0 12px;
+    border-bottom: 1.5px solid var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px 24px;
+  }
+  .masthead h1 {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .masthead .lead {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    max-width: 92ch;
+  }
+
+  /* Primary Method Selector */
+  .method-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .method-btn {
+    appearance: none;
+    background: var(--sheet);
+    border: 1px solid var(--rule-strong);
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .method-btn:hover { border-color: var(--ink); }
+  .method-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fafbfb;
+    font-weight: 600;
+  }
+
+  /* Sub-option bar (scenarios / CoG bases / LP configs) */
+  .sub-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 2px 20px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 18px;
+    min-height: 40px;
+  }
+  .sub-tab {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 2.5px solid transparent;
+    padding: 10px 2px 8px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.12s ease, border-color 0.12s ease;
+  }
+  .sub-tab:hover { color: var(--ink); }
+  .sub-tab.active {
+    color: var(--cobalt);
+    font-weight: 600;
+    border-bottom-color: var(--cobalt);
+  }
+
+  .workbench {
+    display: grid;
+    grid-template-columns: minmax(0, 1.52fr) minmax(320px, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 1020px) {
+    .workbench { grid-template-columns: 1fr; }
+  }
+
+  /* Visual Sheet (Map or Break-Even Chart) */
+  .map-sheet {
+    background: var(--sheet);
+    border: 1px solid var(--rule-strong);
+  }
+  .map-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.82rem;
+  }
+  .map-title { font-weight: 600; color: var(--ink); }
+  .layer-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .layer-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--rule);
+    padding: 3px 9px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .layer-btn.on {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: #eef2f3;
+  }
+  .swatch { width: 10px; height: 3px; display: inline-block; }
+
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: var(--sheet);
+  }
+  .lane-hit { stroke: transparent; stroke-width: 12; }
+  .lane, .mark { cursor: pointer; }
+  .lane-line { transition: stroke-opacity 0.16s ease; }
+  .lane:hover .lane-line, .lane:focus .lane-line { stroke-opacity: 1; }
+  .lane:focus, .mark:focus { outline: none; }
+  .lane:focus-visible .lane-line { stroke: var(--ink); }
+  .mark:focus-visible { stroke: var(--ink); stroke-width: 3; }
+  .state-poly { transition: fill 0.12s ease; }
+  .state-poly:hover { fill: #edf2f4; }
+
+  .inspector {
+    background: #f5f8f8;
+    border-top: 1px solid var(--rule);
+    padding: 9px 14px;
+    font-size: 0.81rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 18px;
+    min-height: 38px;
+  }
+  .inspector strong { font-size: 0.84rem; }
+  .inspector .meta { color: var(--muted); }
+
+  .map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--rule);
+    font-size: 0.77rem;
+    color: var(--muted);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-dot { width: 9px; height: 9px; display: inline-block; border-radius: 50%; }
+  .leg-sq { width: 9px; height: 9px; display: inline-block; }
+  .leg-tri {
+    width: 0; height: 0; display: inline-block;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 9px solid var(--pine);
+  }
+  .leg-tri.closed { border-bottom-color: #9aa8b0; }
+
+  /* Right ledger column */
+  .ledger {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .primary-stat {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 14px;
+  }
+  .primary-stat .stat-label { font-size: 0.82rem; color: var(--muted); }
+  .primary-stat .stat-figure {
+    font-size: clamp(1.85rem, 3vw, 2.45rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    margin: 4px 0 6px;
+  }
+  .delta-tag { font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+  .delta-tag.up { color: var(--crimson); }
+  .delta-tag.down { color: var(--pine); }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+  }
+  .mini-stat .k { font-size: 0.76rem; color: var(--muted); }
+  .mini-stat .v { font-size: 1.02rem; font-weight: 600; margin-top: 2px; }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .section-head h2 { margin: 0; font-size: 0.96rem; font-weight: 600; }
+  .section-head span { font-size: 0.78rem; color: var(--muted); }
+
+  .comp-bar {
+    height: 18px; width: 100%; display: flex; overflow: hidden;
+    border: 1px solid var(--rule-strong); margin: 10px 0 12px;
+  }
+  .comp-seg { height: 100%; transition: width 0.25s ease; }
+  .comp-list {
+    display: grid; grid-template-columns: 1fr auto auto;
+    gap: 5px 14px; font-size: 0.82rem; align-items: center;
+  }
+  .comp-name { display: inline-flex; align-items: center; gap: 7px; }
+  .comp-box { width: 9px; height: 9px; display: inline-block; }
+  .comp-pct { color: var(--muted); text-align: right; min-width: 44px; }
+  .comp-val { font-weight: 600; text-align: right; min-width: 72px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th {
+    text-align: left; font-weight: 600; color: var(--muted);
+    padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule-strong);
+  }
+  td {
+    padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: middle;
+  }
+  th.num, td.num { text-align: right; padding-right: 0; padding-left: 8px; }
+  .util-track {
+    width: 68px; height: 6px; background: #dde4e8;
+    display: inline-block; vertical-align: middle; margin-left: 6px;
+  }
+  .util-fill { display: block; height: 100%; background: var(--cobalt); }
+  .util-fill.closed { background: #9aa8b0; }
+  .util-fill.win { background: var(--pine); }
+  .util-fill.plant { background: var(--signal); }
+  .state-open { color: var(--pine); font-weight: 600; }
+  .state-closed { color: var(--muted); }
+
+  tr.click-row { cursor: pointer; }
+  tr.click-row:hover { background: #e8eeef; }
+  tr.click-row.active { background: #e2eaf3; }
+  tr.click-row.active td:first-child { font-weight: 600; color: var(--cobalt); }
+
+  /* Sliders for Factor Rating & Break-Even */
+  .slider-row {
+    display: grid;
+    grid-template-columns: 170px 1fr 48px;
+    gap: 10px;
+    align-items: center;
+    margin: 7px 0;
+    font-size: 0.82rem;
+  }
+  .slider-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--cobalt);
+    cursor: pointer;
+  }
+  .wide { width: 100%; accent-color: var(--cobalt); cursor: pointer; }
+  .sub-note { font-size: 0.86rem; color: var(--muted); padding: 10px 0; }
+  .small { font-size: 0.82rem; color: var(--muted); margin: 6px 0 10px; max-width: 72ch; }
+  .body { font-size: 0.9rem; margin: 6px 0; max-width: 68ch; }
+  .section-head.spaced { margin-top: 26px; }
+  .section-head output { font-size: 0.9rem; font-weight: 600; }
+  .text-btn {
+    appearance: none; background: transparent; border: 0; padding: 2px 0;
+    font-family: inherit; font-size: 0.8rem; color: var(--cobalt); text-decoration: underline; cursor: pointer;
+  }
+  .note-strip p { margin: 0 0 6px; }
+  .note-strip a { color: var(--cobalt); }
+  .slider-val { text-align: right; font-weight: 600; }
+
+  .lower-band {
+    margin-top: 34px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+  @media (max-width: 1020px) { .lower-band { grid-template-columns: 1fr; } }
+
+  .lane-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mini-filter {
+    appearance: none; background: transparent; border: 0;
+    border-bottom: 1.5px solid transparent; padding: 2px 4px;
+    font-family: inherit; font-size: 0.78rem; color: var(--muted); cursor: pointer;
+  }
+  .mini-filter.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+
+  .note-strip {
+    margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--rule);
+    font-size: 0.8rem; color: var(--muted); max-width: 96ch;
+  }
+  @media (max-width: 640px) {
+    .shell { padding: 0 14px 36px; }
+    .method-btn, .layer-btn, .mini-filter { min-height: 40px; }
+    .slider-row { grid-template-columns: 130px 1fr 44px; }
+    input[type="range"] { min-height: 40px; }
+    .util-track { width: 44px; }
+    tr.click-row td { padding-top: 10px; padding-bottom: 10px; }
+  }
+  .working-band {
+    margin-top: 30px;
+    border: 1px solid var(--rule-strong);
+    background: var(--sheet);
+    padding: 16px 20px 20px;
+  }
+  .working-band summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.98rem;
+    list-style-position: inside;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .working-body { padding-top: 14px; font-size: 0.84rem; }
+  .eq-box {
+    background: #eef2f3;
+    border-left: 3px solid var(--cobalt);
+    padding: 10px 14px;
+    margin: 10px 0 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 22px;
+    margin-top: 10px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="masthead">
+    <h1>Where should a shoe company put its plants and warehouses?</h1>
+    <p class="lead">Six ways to answer the question on one map of India. The company, its costs and its capacities are made up. City locations and populations are real.</p>
+  </header>
+
+  <nav class="method-bar" id="methodBar" aria-label="Method"></nav>
+  <div class="sub-bar" id="subBar"></div>
+
+  <main class="workbench">
+    <div class="map-sheet">
+      <div class="map-toolbar">
+        <span class="map-title" id="mapCaption"></span>
+        <div class="layer-toggles" id="layerToggles"></div>
+      </div>
+      <div id="visualWrap"></div>
+      <div class="inspector" id="inspector"></div>
+      <div class="map-legend" id="mapLegend"></div>
+    </div>
+    <aside class="ledger" id="rightLedger"></aside>
+  </main>
+
+  <section class="lower-band" id="lowerBand"></section>
+
+  <details class="working-band" id="workingBand" open>
+    <summary>Working and calculation (updates live with every selection)</summary>
+    <div class="working-body" id="workingBody"></div>
+  </details>
+
+  <footer class="note-strip">
+    <p>DC means distribution center. One lakh is 100,000 and one crore (Cr) is 10 million.</p>
+    <p><strong>Real:</strong> approximate city coordinates, and the <a href="https://www.census2011.co.in/urbanagglomeration.php">2011 census populations</a> that share demand between cities. <strong>Assumed:</strong> total demand, capacities, fixed costs, handling and freight rates. Distances are straight lines × 1.22, not measured on roads.</p>
+    <p>State boundaries by the <a href="https://projects.datameet.org/maps/states">DataMeet India community</a> (<a href="https://creativecommons.org/licenses/by/2.5/in/">CC BY 2.5 India</a>), simplified and with names updated. Jammu &amp; Kashmir and Ladakh are drawn as one area. Boundaries are approximate.</p>
+  </footer>
+</div>
+
+<script>
+const DATA = {"coords":{"Malappuram":[11.051,76.0711],"Mysore":[12.2958,76.6394],"Mumbai":[19.076,72.8777],"Ahmedabad":[23.0225,72.5714],"Chennai":[13.0827,80.2707],"Bengaluru":[12.9716,77.5946],"Kolkata":[22.5726,88.3639],"Visakhapatnam":[17.6868,83.2185],"Coimbatore":[11.0168,76.9558],"Kochi":[9.9312,76.2673],"Hyderabad":[17.385,78.4867],"Cuttack":[20.4625,85.883],"Howrah":[22.5958,88.2636],"Raipur":[21.2514,81.6296],"Patna":[25.5941,85.1376],"Jaipur":[26.9124,75.7873],"Indore":[22.7196,75.8577],"Delhi NCR":[28.6139,77.209],"Pune":[18.5204,73.8567],"Nagpur":[21.1458,79.0882],"Lucknow":[26.8467,80.9462],"Bhopal":[23.2599,77.4126]},"suppliers":["Malappuram","Mysore","Mumbai","Ahmedabad","Chennai","Bengaluru","Kolkata","Visakhapatnam"],"plants":["Coimbatore","Bengaluru","Kochi"],"dcs":["Hyderabad","Cuttack","Howrah","Raipur","Patna","Ahmedabad","Mumbai","Jaipur","Indore","Bengaluru","Chennai"],"customers":["Delhi NCR","Mumbai","Bengaluru","Hyderabad","Chennai","Kolkata","Ahmedabad","Jaipur","Pune","Nagpur","Lucknow","Bhopal"],"scenarios":[{"id":"baseline","name":"Baseline","single_sourcing":true,"total_demand":816000.0,"total_cost_cr":25.9669,"fixed_plant_cost_cr":5.25,"committed_plant_cost_cr":0.0,"fixed_dc_cost_cr":2.3,"handling_cost_cr":6.9629,"inbound_freight_cr":2.0475,"transfer_freight_cr":6.4937,"delivery_freight_cr":2.9129,"open_plants":["Coimbatore","Bengaluru"],"open_dcs":["Cuttack","Mumbai","Jaipur","Bengaluru"],"plant_utilization":{"Coimbatore":70.2,"Bengaluru":100.0,"Kochi":0.0},"dc_utilization":{"Hyderabad":0.0,"Cuttack":78.6,"Howrah":0.0,"Raipur":0.0,"Patna":0.0,"Ahmedabad":0.0,"Mumbai":98.1,"Jaipur":90.9,"Indore":0.0,"Bengaluru":99.4,"Chennai":0.0},"avg_delivery_km":310.4,"flows":[{"echelon":"Supplier->Plant","from":"Malappuram","to":"Coimbatore","qty":180000.0,"km":117.9,"cost":8726400.0},{"echelon":"Supplier->Plant","from":"Mysore","to":"Coimbatore","qty":160000.0,"km":178.5,"cost":8611200.0},{"echelon":"Supplier->Plant","from":"Mumbai","to":"Bengaluru","qty":104200.0,"km":1031.3,"cost":10911824.0},{"echelon":"Supplier->Plant","from":"Chennai","to":"Coimbatore","qty":39200.0,"km":521.5,"cost":2888256.0},{"echelon":"Supplier->Plant","from":"Chennai","to":"Bengaluru","qty":155800.0,"km":354.0,"cost":10044426.0},{"echelon":"Supplier->Plant","from":"Bengaluru","to":"Bengaluru","qty":200000.0,"km":15.0,"cost":9564000.0},{"echelon":"Supplier->Plant","from":"Visakhapatnam","to":"Bengaluru","qty":140000.0,"km":974.7,"cost":13245400.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Cuttack","qty":61000.0,"km":1731.1,"cost":8457040.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Mumbai","qty":255000.0,"km":1216.6,"cost":25908000.0},{"echelon":"Plant->DC","from":"Bengaluru","to":"Cuttack","qty":80500.0,"km":1479.9,"cost":9704275.0},{"echelon":"Plant->DC","from":"Bengaluru","to":"Jaipur","qty":190800.0,"km":1905.1,"cost":28843236.0},{"echelon":"Plant->DC","from":"Bengaluru","to":"Bengaluru","qty":228700.0,"km":15.0,"cost":3448796.0},{"echelon":"DC->Customer","from":"Cuttack","to":"Kolkata","qty":120100.0,"km":424.2,"cost":8020278.0},{"echelon":"DC->Customer","from":"Cuttack","to":"Nagpur","qty":21400.0,"km":866.6,"cost":2517924.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Mumbai","qty":157300.0,"km":15.0,"cost":3103529.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Ahmedabad","qty":54400.0,"km":536.8,"cost":4337312.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Pune","qty":43300.0,"km":146.6,"cost":1509438.0},{"echelon":"DC->Customer","from":"Jaipur","to":"Delhi NCR","qty":139900.0,"km":287.1,"cost":7137698.0},{"echelon":"DC->Customer","from":"Jaipur","to":"Jaipur","qty":26100.0,"km":15.0,"cost":514953.0},{"echelon":"DC->Customer","from":"Jaipur","to":"Lucknow","qty":24800.0,"km":624.3,"cost":2226792.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Bengaluru","qty":72900.0,"km":15.0,"cost":1438317.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Hyderabad","qty":65700.0,"km":610.0,"cost":5791455.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Chennai","qty":74000.0,"km":354.0,"cost":4344540.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Bhopal","qty":16100.0,"km":1395.9,"cost":2874333.0}]},{"id":"split_deliveries","name":"Split deliveries allowed","single_sourcing":false,"total_demand":816000.0,"total_cost_cr":25.7777,"fixed_plant_cost_cr":5.25,"committed_plant_cost_cr":0.0,"fixed_dc_cost_cr":2.41,"handling_cost_cr":6.9629,"inbound_freight_cr":2.0475,"transfer_freight_cr":6.8682,"delivery_freight_cr":2.2392,"open_plants":["Coimbatore","Bengaluru"],"open_dcs":["Howrah","Mumbai","Jaipur","Bengaluru"],"plant_utilization":{"Coimbatore":70.2,"Bengaluru":100.0,"Kochi":0.0},"dc_utilization":{"Hyderabad":0.0,"Cuttack":0.0,"Howrah":52.2,"Raipur":0.0,"Patna":0.0,"Ahmedabad":0.0,"Mumbai":100.0,"Jaipur":98.0,"Indore":0.0,"Bengaluru":100.0,"Chennai":0.0},"avg_delivery_km":238.6,"flows":[{"echelon":"Supplier->Plant","from":"Malappuram","to":"Coimbatore","qty":180000.0,"km":117.9,"cost":8726400.0},{"echelon":"Supplier->Plant","from":"Mysore","to":"Coimbatore","qty":160000.0,"km":178.5,"cost":8611200.0},{"echelon":"Supplier->Plant","from":"Mumbai","to":"Bengaluru","qty":104200.0,"km":1031.3,"cost":10911824.0},{"echelon":"Supplier->Plant","from":"Chennai","to":"Coimbatore","qty":39200.0,"km":521.5,"cost":2888256.0},{"echelon":"Supplier->Plant","from":"Chennai","to":"Bengaluru","qty":155800.0,"km":354.0,"cost":10044426.0},{"echelon":"Supplier->Plant","from":"Bengaluru","to":"Bengaluru","qty":200000.0,"km":15.0,"cost":9564000.0},{"echelon":"Supplier->Plant","from":"Visakhapatnam","to":"Bengaluru","qty":140000.0,"km":974.7,"cost":13245400.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Howrah","qty":56000.0,"km":2148.0,"cost":9444960.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Mumbai","qty":260000.0,"km":1216.6,"cost":26416000.0},{"echelon":"Plant->DC","from":"Bengaluru","to":"Howrah","qty":64100.0,"km":1896.7,"cost":9650896.0},{"echelon":"Plant->DC","from":"Bengaluru","to":"Jaipur","qty":205900.0,"km":1905.1,"cost":31125903.0},{"echelon":"Plant->DC","from":"Bengaluru","to":"Bengaluru","qty":230000.0,"km":15.0,"cost":3468400.0},{"echelon":"DC->Customer","from":"Howrah","to":"Kolkata","qty":120100.0,"km":13.0,"cost":2341950.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Mumbai","qty":157300.0,"km":15.0,"cost":3103529.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Ahmedabad","qty":54400.0,"km":536.8,"cost":4337312.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Pune","qty":43300.0,"km":146.6,"cost":1509438.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Nagpur","qty":4000.0,"km":839.4,"cost":458120.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Bhopal","qty":1000.0,"km":806.9,"cost":110790.0},{"echelon":"DC->Customer","from":"Jaipur","to":"Delhi NCR","qty":139900.0,"km":287.1,"cost":7137698.0},{"echelon":"DC->Customer","from":"Jaipur","to":"Jaipur","qty":26100.0,"km":15.0,"cost":514953.0},{"echelon":"DC->Customer","from":"Jaipur","to":"Lucknow","qty":24800.0,"km":624.3,"cost":2226792.0},{"echelon":"DC->Customer","from":"Jaipur","to":"Bhopal","qty":15100.0,"km":534.2,"cost":1199393.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Bengaluru","qty":72900.0,"km":15.0,"cost":1438317.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Hyderabad","qty":65700.0,"km":610.0,"cost":5791455.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Chennai","qty":74000.0,"km":354.0,"cost":4344540.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Nagpur","qty":17400.0,"km":1125.6,"cost":2565456.0}]},{"id":"demand_plus_20","name":"Demand +20%","single_sourcing":true,"total_demand":979200.0,"total_cost_cr":33.1575,"fixed_plant_cost_cr":7.35,"committed_plant_cost_cr":0.0,"fixed_dc_cost_cr":3.03,"handling_cost_cr":8.4071,"inbound_freight_cr":3.5863,"transfer_freight_cr":8.0569,"delivery_freight_cr":2.7271,"open_plants":["Coimbatore","Bengaluru","Kochi"],"open_dcs":["Hyderabad","Howrah","Mumbai","Jaipur","Bengaluru"],"plant_utilization":{"Coimbatore":100.0,"Bengaluru":100.0,"Kochi":7.5},"dc_utilization":{"Hyderabad":59.1,"Cuttack":0.0,"Howrah":62.7,"Raipur":0.0,"Patna":0.0,"Ahmedabad":0.0,"Mumbai":97.7,"Jaipur":94.9,"Indore":0.0,"Bengaluru":99.2,"Chennai":0.0},"avg_delivery_km":242.1,"flows":[{"echelon":"Supplier->Plant","from":"Malappuram","to":"Coimbatore","qty":144960.0,"km":117.9,"cost":7027660.8},{"echelon":"Supplier->Plant","from":"Malappuram","to":"Kochi","qty":35040.0,"km":154.1,"cost":1768819.2},{"echelon":"Supplier->Plant","from":"Mysore","to":"Coimbatore","qty":160000.0,"km":178.5,"cost":8611200.0},{"echelon":"Supplier->Plant","from":"Mumbai","to":"Coimbatore","qty":40040.0,"km":1216.6,"cost":4600996.4},{"echelon":"Supplier->Plant","from":"Mumbai","to":"Bengaluru","qty":169960.0,"km":1031.3,"cost":17798211.2},{"echelon":"Supplier->Plant","from":"Ahmedabad","to":"Bengaluru","qty":90040.0,"km":1509.2,"cost":11616060.4},{"echelon":"Supplier->Plant","from":"Chennai","to":"Coimbatore","qty":195000.0,"km":521.5,"cost":14367600.0},{"echelon":"Supplier->Plant","from":"Bengaluru","to":"Bengaluru","qty":200000.0,"km":15.0,"cost":9564000.0},{"echelon":"Supplier->Plant","from":"Visakhapatnam","to":"Bengaluru","qty":140000.0,"km":974.7,"cost":13245400.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Howrah","qty":144120.0,"km":2148.0,"cost":24307279.2},{"echelon":"Plant->DC","from":"Coimbatore","to":"Mumbai","qty":224840.0,"km":1216.6,"cost":22843744.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Jaipur","qty":81040.0,"km":2161.5,"cost":13746815.2},{"echelon":"Plant->DC","from":"Bengaluru","to":"Hyderabad","qty":153600.0,"km":610.0,"cost":8896512.0},{"echelon":"Plant->DC","from":"Bengaluru","to":"Jaipur","qty":118160.0,"km":1905.1,"cost":17862247.2},{"echelon":"Plant->DC","from":"Bengaluru","to":"Bengaluru","qty":228240.0,"km":15.0,"cost":3441859.2},{"echelon":"Plant->DC","from":"Kochi","to":"Mumbai","qty":29200.0,"km":1317.8,"cost":3179296.0},{"echelon":"DC->Customer","from":"Hyderabad","to":"Hyderabad","qty":78840.0,"km":15.0,"cost":1555513.2},{"echelon":"DC->Customer","from":"Hyderabad","to":"Nagpur","qty":25680.0,"km":516.0,"cost":1986091.2},{"echelon":"DC->Customer","from":"Hyderabad","to":"Lucknow","qty":29760.0,"km":1320.1,"cost":5053545.6},{"echelon":"DC->Customer","from":"Hyderabad","to":"Bhopal","qty":19320.0,"km":808.6,"cost":2144326.8},{"echelon":"DC->Customer","from":"Howrah","to":"Kolkata","qty":144120.0,"km":13.0,"cost":2810340.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Mumbai","qty":188760.0,"km":15.0,"cost":3724234.8},{"echelon":"DC->Customer","from":"Mumbai","to":"Ahmedabad","qty":65280.0,"km":536.8,"cost":5204774.4},{"echelon":"DC->Customer","from":"Jaipur","to":"Delhi NCR","qty":167880.0,"km":287.1,"cost":8565237.6},{"echelon":"DC->Customer","from":"Jaipur","to":"Jaipur","qty":31320.0,"km":15.0,"cost":617943.6},{"echelon":"DC->Customer","from":"Bengaluru","to":"Bengaluru","qty":87480.0,"km":15.0,"cost":1725980.4},{"echelon":"DC->Customer","from":"Bengaluru","to":"Chennai","qty":88800.0,"km":354.0,"cost":5213448.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Pune","qty":51960.0,"km":897.0,"cost":6295473.6}]},{"id":"demand_plus_35","name":"Demand +35%","single_sourcing":true,"total_demand":1101600.0,"total_cost_cr":37.9299,"fixed_plant_cost_cr":7.35,"committed_plant_cost_cr":0.0,"fixed_dc_cost_cr":3.63,"handling_cost_cr":9.4559,"inbound_freight_cr":5.1197,"transfer_freight_cr":9.6741,"delivery_freight_cr":2.7002,"open_plants":["Coimbatore","Bengaluru","Kochi"],"open_dcs":["Hyderabad","Howrah","Ahmedabad","Mumbai","Jaipur","Bengaluru"],"plant_utilization":{"Coimbatore":100.0,"Bengaluru":100.0,"Kochi":38.9},"dc_utilization":{"Hyderabad":88.9,"Cuttack":0.0,"Howrah":70.5,"Raipur":0.0,"Patna":0.0,"Ahmedabad":45.3,"Mumbai":81.7,"Jaipur":89.9,"Indore":0.0,"Bengaluru":86.2,"Chennai":0.0},"avg_delivery_km":213.1,"flows":[{"echelon":"Supplier->Plant","from":"Malappuram","to":"Kochi","qty":180000.0,"km":154.1,"cost":9086400.0},{"echelon":"Supplier->Plant","from":"Mysore","to":"Coimbatore","qty":160000.0,"km":178.5,"cost":8611200.0},{"echelon":"Supplier->Plant","from":"Mumbai","to":"Coimbatore","qty":185000.0,"km":1216.6,"cost":21258350.0},{"echelon":"Supplier->Plant","from":"Mumbai","to":"Bengaluru","qty":23080.0,"km":1031.3,"cost":2416937.6},{"echelon":"Supplier->Plant","from":"Mumbai","to":"Kochi","qty":1920.0,"km":1317.8,"cost":231321.6},{"echelon":"Supplier->Plant","from":"Ahmedabad","to":"Bengaluru","qty":175000.0,"km":1509.2,"cost":22576750.0},{"echelon":"Supplier->Plant","from":"Chennai","to":"Coimbatore","qty":195000.0,"km":521.5,"cost":14367600.0},{"echelon":"Supplier->Plant","from":"Bengaluru","to":"Bengaluru","qty":200000.0,"km":15.0,"cost":9564000.0},{"echelon":"Supplier->Plant","from":"Kolkata","to":"Bengaluru","qty":61920.0,"km":1904.0,"cost":9146822.4},{"echelon":"Supplier->Plant","from":"Visakhapatnam","to":"Bengaluru","qty":140000.0,"km":974.7,"cost":13245400.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Howrah","qty":162135.0,"km":2148.0,"cost":27345689.1},{"echelon":"Plant->DC","from":"Coimbatore","to":"Ahmedabad","qty":108675.0,"km":1724.7,"cost":15016711.5},{"echelon":"Plant->DC","from":"Coimbatore","to":"Mumbai","qty":60755.0,"km":1216.6,"cost":6172708.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Jaipur","qty":118435.0,"km":2161.5,"cost":20090129.05},{"echelon":"Plant->DC","from":"Bengaluru","to":"Hyderabad","qty":231255.0,"km":610.0,"cost":13394289.6},{"echelon":"Plant->DC","from":"Bengaluru","to":"Jaipur","qty":70430.0,"km":1905.1,"cost":10646903.1},{"echelon":"Plant->DC","from":"Bengaluru","to":"Bengaluru","qty":198315.0,"km":15.0,"cost":2990590.2},{"echelon":"Plant->DC","from":"Kochi","to":"Mumbai","qty":151600.0,"km":1317.8,"cost":16506208.0},{"echelon":"DC->Customer","from":"Hyderabad","to":"Hyderabad","qty":88695.0,"km":15.0,"cost":1749952.35},{"echelon":"DC->Customer","from":"Hyderabad","to":"Pune","qty":58455.0,"km":617.0,"cost":5199572.25},{"echelon":"DC->Customer","from":"Hyderabad","to":"Nagpur","qty":28890.0,"km":516.0,"cost":2234352.6},{"echelon":"DC->Customer","from":"Hyderabad","to":"Lucknow","qty":33480.0,"km":1320.1,"cost":5685238.8},{"echelon":"DC->Customer","from":"Hyderabad","to":"Bhopal","qty":21735.0,"km":808.6,"cost":2412367.65},{"echelon":"DC->Customer","from":"Howrah","to":"Kolkata","qty":162135.0,"km":13.0,"cost":3161632.5},{"echelon":"DC->Customer","from":"Ahmedabad","to":"Ahmedabad","qty":73440.0,"km":15.0,"cost":1448971.2},{"echelon":"DC->Customer","from":"Ahmedabad","to":"Jaipur","qty":35235.0,"km":659.4,"cost":3306100.05},{"echelon":"DC->Customer","from":"Mumbai","to":"Mumbai","qty":212355.0,"km":15.0,"cost":4189764.15},{"echelon":"DC->Customer","from":"Jaipur","to":"Delhi NCR","qty":188865.0,"km":287.1,"cost":9635892.3},{"echelon":"DC->Customer","from":"Bengaluru","to":"Bengaluru","qty":98415.0,"km":15.0,"cost":1941727.95},{"echelon":"DC->Customer","from":"Bengaluru","to":"Chennai","qty":99900.0,"km":354.0,"cost":5865129.0}]},{"id":"freight_plus_25","name":"Freight +25%","single_sourcing":true,"total_demand":816000.0,"total_cost_cr":28.7248,"fixed_plant_cost_cr":5.25,"committed_plant_cost_cr":0.0,"fixed_dc_cost_cr":3.03,"handling_cost_cr":6.9629,"inbound_freight_cr":2.5596,"transfer_freight_cr":8.5489,"delivery_freight_cr":2.3735,"open_plants":["Coimbatore","Bengaluru"],"open_dcs":["Hyderabad","Howrah","Mumbai","Jaipur","Bengaluru"],"plant_utilization":{"Coimbatore":70.2,"Bengaluru":100.0,"Kochi":0.0},"dc_utilization":{"Hyderabad":49.2,"Cuttack":0.0,"Howrah":52.2,"Raipur":0.0,"Patna":0.0,"Ahmedabad":0.0,"Mumbai":98.1,"Jaipur":79.0,"Indore":0.0,"Bengaluru":63.9,"Chennai":0.0},"avg_delivery_km":202.3,"flows":[{"echelon":"Supplier->Plant","from":"Malappuram","to":"Coimbatore","qty":180000.0,"km":117.9,"cost":9019800.0},{"echelon":"Supplier->Plant","from":"Mysore","to":"Coimbatore","qty":160000.0,"km":178.5,"cost":9003200.0},{"echelon":"Supplier->Plant","from":"Mumbai","to":"Bengaluru","qty":104200.0,"km":1031.3,"cost":12389380.0},{"echelon":"Supplier->Plant","from":"Chennai","to":"Coimbatore","qty":39200.0,"km":521.5,"cost":3169320.0},{"echelon":"Supplier->Plant","from":"Chennai","to":"Bengaluru","qty":155800.0,"km":354.0,"cost":10803172.0},{"echelon":"Supplier->Plant","from":"Bengaluru","to":"Bengaluru","qty":200000.0,"km":15.0,"cost":9606000.0},{"echelon":"Supplier->Plant","from":"Visakhapatnam","to":"Bengaluru","qty":140000.0,"km":974.7,"cost":15121400.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Howrah","qty":61000.0,"km":2148.0,"cost":12646520.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Mumbai","qty":255000.0,"km":1216.6,"cost":31489950.0},{"echelon":"Plant->DC","from":"Bengaluru","to":"Hyderabad","qty":128000.0,"km":610.0,"cost":8819200.0},{"echelon":"Plant->DC","from":"Bengaluru","to":"Howrah","qty":59100.0,"km":1896.7,"cost":10915770.0},{"echelon":"Plant->DC","from":"Bengaluru","to":"Jaipur","qty":166000.0,"km":1905.1,"cost":30786360.0},{"echelon":"Plant->DC","from":"Bengaluru","to":"Bengaluru","qty":146900.0,"km":15.0,"cost":2254915.0},{"echelon":"DC->Customer","from":"Hyderabad","to":"Hyderabad","qty":65700.0,"km":15.0,"cost":1324512.0},{"echelon":"DC->Customer","from":"Hyderabad","to":"Nagpur","qty":21400.0,"km":516.0,"cost":1972652.0},{"echelon":"DC->Customer","from":"Hyderabad","to":"Lucknow","qty":24800.0,"km":1320.1,"cost":5152448.0},{"echelon":"DC->Customer","from":"Hyderabad","to":"Bhopal","qty":16100.0,"km":808.6,"cost":2161264.0},{"echelon":"DC->Customer","from":"Howrah","to":"Kolkata","qty":120100.0,"km":13.0,"cost":2386387.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Mumbai","qty":157300.0,"km":15.0,"cost":3171168.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Ahmedabad","qty":54400.0,"km":536.8,"cost":5177248.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Pune","qty":43300.0,"km":146.6,"cost":1691731.0},{"echelon":"DC->Customer","from":"Jaipur","to":"Delhi NCR","qty":139900.0,"km":287.1,"cost":8291873.0},{"echelon":"DC->Customer","from":"Jaipur","to":"Jaipur","qty":26100.0,"km":15.0,"cost":526176.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Bengaluru","qty":72900.0,"km":15.0,"cost":1469664.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Chennai","qty":74000.0,"km":354.0,"cost":5097860.0}]},{"id":"bengaluru_lost","name":"Bengaluru plant lost","single_sourcing":true,"total_demand":816000.0,"total_cost_cr":30.2472,"fixed_plant_cost_cr":7.35,"committed_plant_cost_cr":2.85,"fixed_dc_cost_cr":2.3,"handling_cost_cr":6.9629,"inbound_freight_cr":2.9964,"transfer_freight_cr":7.7251,"delivery_freight_cr":2.9129,"open_plants":["Coimbatore","Kochi"],"open_dcs":["Cuttack","Mumbai","Jaipur","Bengaluru"],"plant_utilization":{"Coimbatore":100.0,"Bengaluru":0.0,"Kochi":93.8},"dc_utilization":{"Hyderabad":0.0,"Cuttack":78.6,"Howrah":0.0,"Raipur":0.0,"Patna":0.0,"Ahmedabad":0.0,"Mumbai":98.1,"Jaipur":90.9,"Indore":0.0,"Bengaluru":99.4,"Chennai":0.0},"avg_delivery_km":310.4,"flows":[{"echelon":"Supplier->Plant","from":"Malappuram","to":"Kochi","qty":180000.0,"km":154.1,"cost":9086400.0},{"echelon":"Supplier->Plant","from":"Mysore","to":"Coimbatore","qty":5000.0,"km":178.5,"cost":269100.0},{"echelon":"Supplier->Plant","from":"Mysore","to":"Kochi","qty":155000.0,"km":324.6,"cost":9586750.0},{"echelon":"Supplier->Plant","from":"Mumbai","to":"Kochi","qty":104200.0,"km":1317.8,"cost":12554016.0},{"echelon":"Supplier->Plant","from":"Chennai","to":"Coimbatore","qty":195000.0,"km":521.5,"cost":14367600.0},{"echelon":"Supplier->Plant","from":"Bengaluru","to":"Coimbatore","qty":200000.0,"km":278.4,"cost":12462000.0},{"echelon":"Supplier->Plant","from":"Visakhapatnam","to":"Coimbatore","qty":140000.0,"km":1222.8,"cost":15155000.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Cuttack","qty":141500.0,"km":1731.1,"cost":19617560.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Jaipur","qty":79800.0,"km":2161.5,"cost":13536474.0},{"echelon":"Plant->DC","from":"Coimbatore","to":"Bengaluru","qty":228700.0,"km":278.4,"cost":7784948.0},{"echelon":"Plant->DC","from":"Kochi","to":"Mumbai","qty":255000.0,"km":1317.8,"cost":27764400.0},{"echelon":"Plant->DC","from":"Kochi","to":"Jaipur","qty":111000.0,"km":2304.5,"cost":19971120.0},{"echelon":"DC->Customer","from":"Cuttack","to":"Kolkata","qty":120100.0,"km":424.2,"cost":8020278.0},{"echelon":"DC->Customer","from":"Cuttack","to":"Nagpur","qty":21400.0,"km":866.6,"cost":2517924.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Mumbai","qty":157300.0,"km":15.0,"cost":3103529.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Ahmedabad","qty":54400.0,"km":536.8,"cost":4337312.0},{"echelon":"DC->Customer","from":"Mumbai","to":"Pune","qty":43300.0,"km":146.6,"cost":1509438.0},{"echelon":"DC->Customer","from":"Jaipur","to":"Delhi NCR","qty":139900.0,"km":287.1,"cost":7137698.0},{"echelon":"DC->Customer","from":"Jaipur","to":"Jaipur","qty":26100.0,"km":15.0,"cost":514953.0},{"echelon":"DC->Customer","from":"Jaipur","to":"Lucknow","qty":24800.0,"km":624.3,"cost":2226792.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Bengaluru","qty":72900.0,"km":15.0,"cost":1438317.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Hyderabad","qty":65700.0,"km":610.0,"cost":5791455.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Chennai","qty":74000.0,"km":354.0,"cost":4344540.0},{"echelon":"DC->Customer","from":"Bengaluru","to":"Bhopal","qty":16100.0,"km":1395.9,"cost":2874333.0}]}],"robustness":{"runs":200,"spread_pct":20,"solved":200,"same_sites_as_baseline":10,"plants":{"Coimbatore":123,"Bengaluru":200,"Kochi":80},"dcs":{"Mumbai":200,"Bengaluru":198,"Jaipur":177,"Howrah":156,"Hyderabad":95,"Cuttack":35,"Indore":27,"Chennai":11,"Ahmedabad":7,"Raipur":0,"Patna":0},"plant_sets":{"Coimbatore + Bengaluru":120,"Bengaluru + Kochi":77,"Coimbatore + Bengaluru + Kochi":3},"cost_cr_low":23.37,"cost_cr_high":28.33},"demand_limits":{"third_plant_from_pct":17,"highest_growth_pct":43},"without_southern_dcs_cr":26.8332,"without_cuttack":{"cost_cr":26.0088,"open_dcs":["Howrah","Mumbai","Jaipur","Bengaluru"]},"direct_vs_network":{"direct_cr":25.5309,"network_cr":25.9669,"assumed_rate":0.115,"rate_where_warehouses_win":0.119,"direct_avg_km":1322.8,"network_avg_km":310.4},"census_2011_population":{"Delhi NCR":16349831,"Mumbai":18394912,"Bengaluru":8520435,"Hyderabad":7674689,"Chennai":8653521,"Kolkata":14035959,"Ahmedabad":6361084,"Jaipur":3046163,"Pune":5057709,"Nagpur":2497870,"Lucknow":2902920,"Bhopal":1886100},"methods":{"center_of_gravity":{"customers":{"label":"Customer demand centroid","lat":20.858,"lon":78.065,"nodes":[{"city":"Delhi NCR","lat":28.6139,"lon":77.209,"weight":139900.0},{"city":"Mumbai","lat":19.076,"lon":72.8777,"weight":157300.0},{"city":"Bengaluru","lat":12.9716,"lon":77.5946,"weight":72900.0},{"city":"Hyderabad","lat":17.385,"lon":78.4867,"weight":65700.0},{"city":"Chennai","lat":13.0827,"lon":80.2707,"weight":74000.0},{"city":"Kolkata","lat":22.5726,"lon":88.3639,"weight":120100.0},{"city":"Ahmedabad","lat":23.0225,"lon":72.5714,"weight":54400.0},{"city":"Jaipur","lat":26.9124,"lon":75.7873,"weight":26100.0},{"city":"Pune","lat":18.5204,"lon":73.8567,"weight":43300.0},{"city":"Nagpur","lat":21.1458,"lon":79.0882,"weight":21400.0},{"city":"Lucknow","lat":26.8467,"lon":80.9462,"weight":24800.0},{"city":"Bhopal","lat":23.2599,"lon":77.4126,"weight":16100.0}]},"suppliers":{"label":"Supplier capacity centroid","lat":16.311,"lon":78.04,"nodes":[{"city":"Malappuram","lat":11.051,"lon":76.0711,"weight":180000.0},{"city":"Mysore","lat":12.2958,"lon":76.6394,"weight":160000.0},{"city":"Mumbai","lat":19.076,"lon":72.8777,"weight":210000.0},{"city":"Ahmedabad","lat":23.0225,"lon":72.5714,"weight":175000.0},{"city":"Chennai","lat":13.0827,"lon":80.2707,"weight":195000.0},{"city":"Bengaluru","lat":12.9716,"lon":77.5946,"weight":200000.0},{"city":"Kolkata","lat":22.5726,"lon":88.3639,"weight":150000.0},{"city":"Visakhapatnam","lat":17.6868,"lon":83.2185,"weight":140000.0}]},"combined":{"label":"Demand and supply centroid, equal weight","lat":18.585,"lon":78.053,"nodes":[{"city":"Delhi NCR","lat":28.6139,"lon":77.209,"weight":139900.0},{"city":"Mumbai","lat":19.076,"lon":72.8777,"weight":157300.0},{"city":"Bengaluru","lat":12.9716,"lon":77.5946,"weight":72900.0},{"city":"Hyderabad","lat":17.385,"lon":78.4867,"weight":65700.0},{"city":"Chennai","lat":13.0827,"lon":80.2707,"weight":74000.0},{"city":"Kolkata","lat":22.5726,"lon":88.3639,"weight":120100.0},{"city":"Ahmedabad","lat":23.0225,"lon":72.5714,"weight":54400.0},{"city":"Jaipur","lat":26.9124,"lon":75.7873,"weight":26100.0},{"city":"Pune","lat":18.5204,"lon":73.8567,"weight":43300.0},{"city":"Nagpur","lat":21.1458,"lon":79.0882,"weight":21400.0},{"city":"Lucknow","lat":26.8467,"lon":80.9462,"weight":24800.0},{"city":"Bhopal","lat":23.2599,"lon":77.4126,"weight":16100.0},{"city":"Malappuram","lat":11.051,"lon":76.0711,"weight":104170.21276595743},{"city":"Mysore","lat":12.2958,"lon":76.6394,"weight":92595.74468085106},{"city":"Mumbai","lat":19.076,"lon":72.8777,"weight":121531.91489361701},{"city":"Ahmedabad","lat":23.0225,"lon":72.5714,"weight":101276.59574468085},{"city":"Chennai","lat":13.0827,"lon":80.2707,"weight":112851.06382978722},{"city":"Bengaluru","lat":12.9716,"lon":77.5946,"weight":115744.68085106382},{"city":"Kolkata","lat":22.5726,"lon":88.3639,"weight":86808.51063829787},{"city":"Visakhapatnam","lat":17.6868,"lon":83.2185,"weight":81021.27659574467}]}},"load_distance":[{"city":"Indore","role":"Candidate DC","total_ld_million":754.05,"avg_weighted_km":924.1,"spokes":[{"to":"Delhi NCR","km":816.5,"demand":139900.0,"ld":114228350.0},{"to":"Mumbai","km":622.0,"demand":157300.0,"ld":97840600.0},{"to":"Bengaluru","km":1341.2,"demand":72900.0,"ld":97773480.0},{"to":"Hyderabad","km":797.4,"demand":65700.0,"ld":52389180.0},{"to":"Chennai","km":1425.7,"demand":74000.0,"ld":105501800.0},{"to":"Kolkata","km":1565.4,"demand":120100.0,"ld":188004540.0},{"to":"Ahmedabad","km":412.8,"demand":54400.0,"ld":22456320.0},{"to":"Jaipur","km":568.9,"demand":26100.0,"ld":14848290.0},{"to":"Pune","km":623.7,"demand":43300.0,"ld":27006210.0},{"to":"Nagpur","km":459.2,"demand":21400.0,"ld":9826880.0},{"to":"Lucknow","km":840.2,"demand":24800.0,"ld":20836960.0},{"to":"Bhopal","km":207.6,"demand":16100.0,"ld":3342360.0}]},{"city":"Hyderabad","role":"Candidate DC","total_ld_million":775.44,"avg_weighted_km":950.3,"spokes":[{"to":"Delhi NCR","km":1531.6,"demand":139900.0,"ld":214270840.0},{"to":"Mumbai","km":758.2,"demand":157300.0,"ld":119264860.0},{"to":"Bengaluru","km":610.0,"demand":72900.0,"ld":44469000.0},{"to":"Hyderabad","km":15.0,"demand":65700.0,"ld":985500.0},{"to":"Chennai","km":628.6,"demand":74000.0,"ld":46516400.0},{"to":"Kolkata","km":1441.9,"demand":120100.0,"ld":173172190.0},{"to":"Ahmedabad","km":1073.0,"demand":54400.0,"ld":58371200.0},{"to":"Jaipur","km":1336.1,"demand":26100.0,"ld":34872210.0},{"to":"Pune","km":617.0,"demand":43300.0,"ld":26716100.0},{"to":"Nagpur","km":516.0,"demand":21400.0,"ld":11042400.0},{"to":"Lucknow","km":1320.1,"demand":24800.0,"ld":32738480.0},{"to":"Bhopal","km":808.6,"demand":16100.0,"ld":13018460.0}]},{"city":"Mumbai","role":"Candidate DC","total_ld_million":791.02,"avg_weighted_km":969.4,"spokes":[{"to":"Delhi NCR","km":1400.7,"demand":139900.0,"ld":195957930.0},{"to":"Mumbai","km":15.0,"demand":157300.0,"ld":2359500.0},{"to":"Bengaluru","km":1031.3,"demand":72900.0,"ld":75181770.0},{"to":"Hyderabad","km":758.2,"demand":65700.0,"ld":49813740.0},{"to":"Chennai","km":1260.4,"demand":74000.0,"ld":93269600.0},{"to":"Kolkata","km":2018.9,"demand":120100.0,"ld":242469890.0},{"to":"Ahmedabad","km":536.8,"demand":54400.0,"ld":29201920.0},{"to":"Jaipur","km":1123.3,"demand":26100.0,"ld":29318130.0},{"to":"Pune","km":146.6,"demand":43300.0,"ld":6347780.0},{"to":"Nagpur","km":839.4,"demand":21400.0,"ld":17963160.0},{"to":"Lucknow","km":1457.5,"demand":24800.0,"ld":36146000.0},{"to":"Bhopal","km":806.9,"demand":16100.0,"ld":12991090.0}]},{"city":"Raipur","role":"Candidate DC","total_ld_million":833.2,"avg_weighted_km":1021.1,"spokes":[{"to":"Delhi NCR","km":1136.9,"demand":139900.0,"ld":159052310.0},{"to":"Mumbai","km":1152.7,"demand":157300.0,"ld":181319710.0},{"to":"Bengaluru","km":1238.8,"demand":72900.0,"ld":90308520.0},{"to":"Hyderabad","km":661.0,"demand":65700.0,"ld":43427700.0},{"to":"Chennai","km":1122.0,"demand":74000.0,"ld":83028000.0},{"to":"Kolkata","km":866.2,"demand":120100.0,"ld":104030620.0},{"to":"Ahmedabad","km":1163.1,"demand":54400.0,"ld":63272640.0},{"to":"Jaipur","km":1054.8,"demand":26100.0,"ld":27530280.0},{"to":"Pune","km":1058.3,"demand":43300.0,"ld":45824390.0},{"to":"Nagpur","km":321.7,"demand":21400.0,"ld":6884380.0},{"to":"Lucknow","km":763.7,"demand":24800.0,"ld":18939760.0},{"to":"Bhopal","km":595.4,"demand":16100.0,"ld":9585940.0}]},{"city":"Ahmedabad","role":"Candidate DC","total_ld_million":860.48,"avg_weighted_km":1054.5,"spokes":[{"to":"Delhi NCR","km":946.4,"demand":139900.0,"ld":132401360.0},{"to":"Mumbai","km":536.8,"demand":157300.0,"ld":84438640.0},{"to":"Bengaluru","km":1509.2,"demand":72900.0,"ld":110020680.0},{"to":"Hyderabad","km":1073.0,"demand":65700.0,"ld":70496100.0},{"to":"Chennai","km":1673.6,"demand":74000.0,"ld":123846400.0},{"to":"Kolkata","km":1975.0,"demand":120100.0,"ld":237197500.0},{"to":"Ahmedabad","km":15.0,"demand":54400.0,"ld":816000.0},{"to":"Jaipur","km":659.4,"demand":26100.0,"ld":17210340.0},{"to":"Pune","km":632.1,"demand":43300.0,"ld":27369930.0},{"to":"Nagpur","km":857.7,"demand":21400.0,"ld":18354780.0},{"to":"Lucknow","km":1153.0,"demand":24800.0,"ld":28594400.0},{"to":"Bhopal","km":604.7,"demand":16100.0,"ld":9735670.0}]},{"city":"Jaipur","role":"Candidate DC","total_ld_million":917.18,"avg_weighted_km":1124.0,"spokes":[{"to":"Delhi NCR","km":287.1,"demand":139900.0,"ld":40165290.0},{"to":"Mumbai","km":1123.3,"demand":157300.0,"ld":176695090.0},{"to":"Bengaluru","km":1905.1,"demand":72900.0,"ld":138881790.0},{"to":"Hyderabad","km":1336.1,"demand":65700.0,"ld":87781770.0},{"to":"Chennai","km":1960.7,"demand":74000.0,"ld":145091800.0},{"to":"Kolkata","km":1656.5,"demand":120100.0,"ld":198945650.0},{"to":"Ahmedabad","km":659.4,"demand":54400.0,"ld":35871360.0},{"to":"Jaipur","km":15.0,"demand":26100.0,"ld":391500.0},{"to":"Pune","km":1163.7,"demand":43300.0,"ld":50388210.0},{"to":"Nagpur","km":882.6,"demand":21400.0,"ld":18887640.0},{"to":"Lucknow","km":624.3,"demand":24800.0,"ld":15482640.0},{"to":"Bhopal","km":534.2,"demand":16100.0,"ld":8600620.0}]},{"city":"Bengaluru","role":"Candidate DC","total_ld_million":1020.3,"avg_weighted_km":1250.4,"spokes":[{"to":"Delhi NCR","km":2122.6,"demand":139900.0,"ld":296951740.0},{"to":"Mumbai","km":1031.3,"demand":157300.0,"ld":162223490.0},{"to":"Bengaluru","km":15.0,"demand":72900.0,"ld":1093500.0},{"to":"Hyderabad","km":610.0,"demand":65700.0,"ld":40077000.0},{"to":"Chennai","km":354.0,"demand":74000.0,"ld":26196000.0},{"to":"Kolkata","km":1904.0,"demand":120100.0,"ld":228670400.0},{"to":"Ahmedabad","km":1509.2,"demand":54400.0,"ld":82100480.0},{"to":"Jaipur","km":1905.1,"demand":26100.0,"ld":49723110.0},{"to":"Pune","km":897.0,"demand":43300.0,"ld":38840100.0},{"to":"Nagpur","km":1125.6,"demand":21400.0,"ld":24087840.0},{"to":"Lucknow","km":1929.9,"demand":24800.0,"ld":47861520.0},{"to":"Bhopal","km":1395.9,"demand":16100.0,"ld":22473990.0}]},{"city":"Chennai","role":"Candidate DC","total_ld_million":1048.7,"avg_weighted_km":1285.2,"spokes":[{"to":"Delhi NCR","km":2142.1,"demand":139900.0,"ld":299679790.0},{"to":"Mumbai","km":1260.4,"demand":157300.0,"ld":198260920.0},{"to":"Bengaluru","km":354.0,"demand":72900.0,"ld":25806600.0},{"to":"Hyderabad","km":628.6,"demand":65700.0,"ld":41299020.0},{"to":"Chennai","km":15.0,"demand":74000.0,"ld":1110000.0},{"to":"Kolkata","km":1657.2,"demand":120100.0,"ld":199029720.0},{"to":"Ahmedabad","km":1673.6,"demand":54400.0,"ld":91043840.0},{"to":"Jaipur","km":1960.7,"demand":26100.0,"ld":51174270.0},{"to":"Pune","km":1115.5,"demand":43300.0,"ld":48301150.0},{"to":"Nagpur","km":1104.5,"demand":21400.0,"ld":23636300.0},{"to":"Lucknow","km":1869.2,"demand":24800.0,"ld":46356160.0},{"to":"Bhopal","km":1428.8,"demand":16100.0,"ld":23003680.0}]},{"city":"Cuttack","role":"Candidate DC","total_ld_million":1060.12,"avg_weighted_km":1299.2,"spokes":[{"to":"Delhi NCR","km":1537.9,"demand":139900.0,"ld":215152210.0},{"to":"Mumbai","km":1670.4,"demand":157300.0,"ld":262753920.0},{"to":"Bengaluru","km":1479.9,"demand":72900.0,"ld":107884710.0},{"to":"Hyderabad","km":1036.7,"demand":65700.0,"ld":68111190.0},{"to":"Chennai","km":1238.0,"demand":74000.0,"ld":91612000.0},{"to":"Kolkata","km":424.2,"demand":120100.0,"ld":50946420.0},{"to":"Ahmedabad","km":1712.2,"demand":54400.0,"ld":93143680.0},{"to":"Jaipur","km":1528.2,"demand":26100.0,"ld":39886020.0},{"to":"Pune","km":1560.0,"demand":43300.0,"ld":67548000.0},{"to":"Nagpur","km":866.6,"demand":21400.0,"ld":18545240.0},{"to":"Lucknow","km":1061.0,"demand":24800.0,"ld":26312800.0},{"to":"Bhopal","km":1131.7,"demand":16100.0,"ld":18220370.0}]},{"city":"Patna","role":"Candidate DC","total_ld_million":1102.71,"avg_weighted_km":1351.4,"spokes":[{"to":"Delhi NCR","km":1041.1,"demand":139900.0,"ld":145649890.0},{"to":"Mumbai","km":1772.9,"demand":157300.0,"ld":278877170.0},{"to":"Bengaluru","km":1964.6,"demand":72900.0,"ld":143219340.0},{"to":"Hyderabad","km":1394.0,"demand":65700.0,"ld":91585800.0},{"to":"Chennai","km":1807.4,"demand":74000.0,"ld":133747600.0},{"to":"Kolkata","km":572.4,"demand":120100.0,"ld":68745240.0},{"to":"Ahmedabad","km":1591.5,"demand":54400.0,"ld":86577600.0},{"to":"Jaipur","km":1151.3,"demand":26100.0,"ld":30048930.0},{"to":"Pune","km":1711.1,"demand":43300.0,"ld":74090630.0},{"to":"Nagpur","km":964.9,"demand":21400.0,"ld":20648860.0},{"to":"Lucknow","km":537.6,"demand":24800.0,"ld":13332480.0},{"to":"Bhopal","km":1005.1,"demand":16100.0,"ld":16182110.0}]},{"city":"Howrah","role":"Candidate DC","total_ld_million":1198.54,"avg_weighted_km":1468.8,"spokes":[{"to":"Delhi NCR","km":1578.5,"demand":139900.0,"ld":220832150.0},{"to":"Mumbai","km":2007.2,"demand":157300.0,"ld":315732560.0},{"to":"Bengaluru","km":1896.7,"demand":72900.0,"ld":138269430.0},{"to":"Hyderabad","km":1432.2,"demand":65700.0,"ld":94095540.0},{"to":"Chennai","km":1651.5,"demand":74000.0,"ld":122211000.0},{"to":"Kolkata","km":13.0,"demand":120100.0,"ld":1561300.0},{"to":"Ahmedabad","km":1962.2,"demand":54400.0,"ld":106743680.0},{"to":"Jaipur","km":1643.7,"demand":26100.0,"ld":42900570.0},{"to":"Pune","km":1910.5,"demand":43300.0,"ld":82724650.0},{"to":"Nagpur","km":1171.5,"demand":21400.0,"ld":25070100.0},{"to":"Lucknow","km":1069.9,"demand":24800.0,"ld":26533520.0},{"to":"Bhopal","km":1358.4,"demand":16100.0,"ld":21870240.0}]}],"factor_rating":{"criteria":[{"key":"market","label":"Market proximity","default_weight":0.35},{"key":"supplier","label":"Supplier proximity","default_weight":0.25},{"key":"cost","label":"Fixed cost advantage","default_weight":0.2},{"key":"capacity","label":"Throughput capacity","default_weight":0.2}],"sites":[{"city":"Hyderabad","scores":{"market":97.1,"supplier":94.7,"cost":58.3,"capacity":100.0}},{"city":"Cuttack","scores":{"market":58.7,"supplier":61.5,"cost":94.8,"capacity":49.5}},{"city":"Howrah","scores":{"market":40.0,"supplier":42.7,"cost":66.1,"capacity":81.1}},{"city":"Raipur","scores":{"market":89.3,"supplier":74.8,"cost":100.0,"capacity":43.2}},{"city":"Patna","scores":{"market":52.9,"supplier":40.0,"cost":97.4,"capacity":40.0}},{"city":"Ahmedabad","scores":{"market":85.6,"supplier":66.2,"cost":63.5,"capacity":87.4}},{"city":"Mumbai","scores":{"market":95.0,"supplier":83.8,"cost":40.0,"capacity":100.0}},{"city":"Jaipur","scores":{"market":78.0,"supplier":44.5,"cost":79.1,"capacity":68.4}},{"city":"Indore","scores":{"market":100.0,"supplier":72.9,"cost":89.6,"capacity":58.9}},{"city":"Bengaluru","scores":{"market":64.1,"supplier":100.0,"cost":66.1,"capacity":81.1}},{"city":"Chennai","scores":{"market":60.2,"supplier":94.8,"cost":68.7,"capacity":74.7}}]},"breakeven":{"options":[{"city":"Coimbatore","fixed_cost_cr":2.4,"var_cost":188.6,"capacity":450000.0},{"city":"Bengaluru","fixed_cost_cr":2.85,"var_cost":161.79,"capacity":500000.0},{"city":"Kochi","fixed_cost_cr":2.1,"var_cost":205.15,"capacity":390000.0}],"crossovers":[{"a":"Coimbatore","b":"Bengaluru","q":167848.0},{"a":"Bengaluru","b":"Kochi","q":172970.0},{"a":"Coimbatore","b":"Kochi","q":181269.0}],"segments":[{"site":"Kochi","q_min":0.0,"q_max":172970.0},{"site":"Bengaluru","q_min":172970.0,"q_max":null}]},"transportation_lp":[{"id":"cb_bng","name":"Coimbatore + Bengaluru","plants":["Coimbatore","Bengaluru"],"inbound_cost_cr":6.3992,"shipping_cost_cr":13.8817,"fixed_cost_cr":5.25,"total_cost_cr":25.5309,"flows":[{"from":"Coimbatore","to":"Mumbai","qty":157300.0,"km":1216.6,"cost":24839243.0},{"from":"Coimbatore","to":"Chennai","qty":74000.0,"km":521.5,"cost":5769780.0},{"from":"Coimbatore","to":"Ahmedabad","qty":41400.0,"km":1724.7,"cost":8956476.0},{"from":"Coimbatore","to":"Pune","qty":43300.0,"km":1096.0,"cost":6236932.0},{"from":"Bengaluru","to":"Delhi NCR","qty":139900.0,"km":2122.6,"cost":36667790.0},{"from":"Bengaluru","to":"Bengaluru","qty":72900.0,"km":15.0,"cost":1438317.0},{"from":"Bengaluru","to":"Hyderabad","qty":65700.0,"km":610.0,"cost":5791455.0},{"from":"Bengaluru","to":"Kolkata","qty":120100.0,"km":1904.0,"cost":28458896.0},{"from":"Bengaluru","to":"Ahmedabad","qty":13000.0,"km":1509.2,"cost":2490280.0},{"from":"Bengaluru","to":"Jaipur","qty":26100.0,"km":1905.1,"cost":6188049.0},{"from":"Bengaluru","to":"Nagpur","qty":21400.0,"km":1125.6,"cost":3155216.0},{"from":"Bengaluru","to":"Lucknow","qty":24800.0,"km":1929.9,"cost":5950512.0},{"from":"Bengaluru","to":"Bhopal","qty":16100.0,"km":1395.9,"cost":2874333.0}]},{"id":"cb_koc","name":"Coimbatore + Kochi","plants":["Coimbatore","Kochi"],"inbound_cost_cr":7.3481,"shipping_cost_cr":15.8891,"fixed_cost_cr":4.5,"total_cost_cr":27.7372,"flows":[{"from":"Coimbatore","to":"Delhi NCR","qty":55000.0,"km":2387.4,"cost":16090250.0},{"from":"Coimbatore","to":"Bengaluru","qty":72900.0,"km":278.4,"cost":3646458.0},{"from":"Coimbatore","to":"Hyderabad","qty":65700.0,"km":887.0,"cost":7884657.0},{"from":"Coimbatore","to":"Chennai","qty":74000.0,"km":521.5,"cost":5769780.0},{"from":"Coimbatore","to":"Kolkata","qty":120100.0,"km":2154.6,"cost":31920178.0},{"from":"Coimbatore","to":"Nagpur","qty":21400.0,"km":1401.8,"cost":3835094.0},{"from":"Coimbatore","to":"Lucknow","qty":24800.0,"km":2207.1,"cost":6741136.0},{"from":"Coimbatore","to":"Bhopal","qty":16100.0,"km":1661.9,"cost":3366832.0},{"from":"Kochi","to":"Delhi NCR","qty":84900.0,"km":2537.3,"cost":26301171.0},{"from":"Kochi","to":"Mumbai","qty":157300.0,"km":1317.8,"cost":26670215.0},{"from":"Kochi","to":"Ahmedabad","qty":54400.0,"km":1839.5,"cost":12486976.0},{"from":"Kochi","to":"Jaipur","qty":26100.0,"km":2304.5,"cost":7386822.0},{"from":"Kochi","to":"Pune","qty":43300.0,"km":1207.4,"cost":6791605.0}]},{"id":"bng_koc","name":"Bengaluru + Kochi","plants":["Bengaluru","Kochi"],"inbound_cost_cr":6.5893,"shipping_cost_cr":14.3121,"fixed_cost_cr":4.95,"total_cost_cr":25.8514,"flows":[{"from":"Bengaluru","to":"Delhi NCR","qty":139900.0,"km":2122.6,"cost":36667790.0},{"from":"Bengaluru","to":"Bengaluru","qty":72900.0,"km":15.0,"cost":1438317.0},{"from":"Bengaluru","to":"Hyderabad","qty":65700.0,"km":610.0,"cost":5791455.0},{"from":"Bengaluru","to":"Kolkata","qty":120100.0,"km":1904.0,"cost":28458896.0},{"from":"Bengaluru","to":"Ahmedabad","qty":13000.0,"km":1509.2,"cost":2490280.0},{"from":"Bengaluru","to":"Jaipur","qty":26100.0,"km":1905.1,"cost":6188049.0},{"from":"Bengaluru","to":"Nagpur","qty":21400.0,"km":1125.6,"cost":3155216.0},{"from":"Bengaluru","to":"Lucknow","qty":24800.0,"km":1929.9,"cost":5950512.0},{"from":"Bengaluru","to":"Bhopal","qty":16100.0,"km":1395.9,"cost":2874333.0},{"from":"Kochi","to":"Mumbai","qty":157300.0,"km":1317.8,"cost":26670215.0},{"from":"Kochi","to":"Chennai","qty":74000.0,"km":682.6,"cost":7141000.0},{"from":"Kochi","to":"Ahmedabad","qty":41400.0,"km":1839.5,"cost":9502956.0},{"from":"Kochi","to":"Pune","qty":43300.0,"km":1207.4,"cost":6791605.0}]},{"id":"all_3","name":"All 3 plants open","plants":["Coimbatore","Bengaluru","Kochi"],"inbound_cost_cr":6.3992,"shipping_cost_cr":13.8817,"fixed_cost_cr":7.35,"total_cost_cr":27.6309,"flows":[{"from":"Coimbatore","to":"Mumbai","qty":157300.0,"km":1216.6,"cost":24839243.0},{"from":"Coimbatore","to":"Chennai","qty":74000.0,"km":521.5,"cost":5769780.0},{"from":"Coimbatore","to":"Ahmedabad","qty":41400.0,"km":1724.7,"cost":8956476.0},{"from":"Coimbatore","to":"Pune","qty":43300.0,"km":1096.0,"cost":6236932.0},{"from":"Bengaluru","to":"Delhi NCR","qty":139900.0,"km":2122.6,"cost":36667790.0},{"from":"Bengaluru","to":"Bengaluru","qty":72900.0,"km":15.0,"cost":1438317.0},{"from":"Bengaluru","to":"Hyderabad","qty":65700.0,"km":610.0,"cost":5791455.0},{"from":"Bengaluru","to":"Kolkata","qty":120100.0,"km":1904.0,"cost":28458896.0},{"from":"Bengaluru","to":"Ahmedabad","qty":13000.0,"km":1509.2,"cost":2490280.0},{"from":"Bengaluru","to":"Jaipur","qty":26100.0,"km":1905.1,"cost":6188049.0},{"from":"Bengaluru","to":"Nagpur","qty":21400.0,"km":1125.6,"cost":3155216.0},{"from":"Bengaluru","to":"Lucknow","qty":24800.0,"km":1929.9,"cost":5950512.0},{"from":"Bengaluru","to":"Bhopal","qty":16100.0,"km":1395.9,"cost":2874333.0}]}]},"worked_examples":[{"method":"Factor rating","result":"Site B, 74.0"},{"method":"Center of gravity","result":"(2.5, 10.0)"},{"method":"Load-distance","result":"Site Q, 50"},{"method":"Break-even","result":"A, then B from 1,000, C from 2,500"},{"method":"Transportation LP","result":"Cost 120"},{"method":"Three-stage network","result":"Plant B and DC X, cost 105"}],"india_states":[{"name":"Andaman & Nicobar Islands","rings":[[[7.24,93.85],[7.0,93.95],[6.76,93.83],[7.13,93.66],[7.24,93.85]],[[7.44,93.71],[7.36,93.76],[7.24,93.65],[7.44,93.71]],[[8.02,93.38],[7.87,93.46],[7.93,93.32],[8.02,93.38]],[[8.23,93.53],[8.0,93.5],[8.17,93.45],[8.23,93.53]],[[8.36,93.13],[8.2,93.2],[8.27,93.09],[8.36,93.13]],[[9.24,92.8],[9.14,92.83],[9.12,92.73],[9.24,92.8]],[[10.9,92.52],[10.58,92.57],[10.53,92.39],[10.78,92.38],[10.9,92.52]],[[11.51,92.64],[11.37,92.69],[11.35,92.6],[11.51,92.64]],[[12.04,92.97],[11.88,93.05],[12.0,92.92],[12.04,92.97]],[[12.24,92.7],[12.04,92.78],[11.8,92.68],[11.93,92.75],[11.88,92.79],[11.7,92.75],[11.65,92.67],[11.67,92.76],[11.48,92.71],[11.85,92.51],[11.95,92.56],[11.86,92.61],[12.24,92.7]],[[12.3,92.83],[12.2,92.88],[12.06,92.76],[12.25,92.74],[12.3,92.83]],[[12.92,92.9],[12.5,92.97],[12.41,92.92],[12.44,92.81],[12.32,92.89],[12.3,92.72],[12.61,92.69],[12.68,92.79],[12.83,92.72],[12.92,92.9]],[[13.57,93.03],[13.34,93.09],[13.34,92.95],[13.27,93.07],[13.08,93.03],[13.01,92.97],[13.08,92.9],[12.97,92.94],[12.88,92.84],[13.4,92.84],[13.57,93.03]]]},{"name":"Andhra Pradesh","rings":[[[19.17,84.68],[19.08,84.77],[18.78,84.55],[18.35,84.14],[18.36,83.99],[18.3,84.12],[18.02,83.56],[17.59,83.22],[17.27,82.58],[17.03,82.3],[16.89,82.25],[16.82,82.36],[16.98,82.34],[16.84,82.38],[16.55,82.31],[16.49,82.15],[16.56,82.18],[16.3,81.71],[16.39,81.55],[16.36,81.31],[15.76,81.01],[15.81,80.94],[15.73,80.94],[15.82,80.86],[15.73,80.92],[15.71,80.84],[15.88,80.76],[15.86,80.5],[15.54,80.22],[15.56,80.14],[15.49,80.21],[15.21,80.03],[14.59,80.18],[14.53,80.09],[14.56,80.19],[14.24,80.12],[13.8,80.25],[13.47,80.24],[13.54,80.0],[13.5,80.05],[13.35,79.94],[13.29,79.73],[13.21,79.76],[13.29,79.68],[13.33,79.41],[13.2,79.44],[13.11,79.32],[13.15,79.23],[13.02,79.17],[13.07,78.71],[12.7,78.56],[12.74,78.5],[12.62,78.47],[12.62,78.38],[12.69,78.2],[12.86,78.25],[12.94,78.36],[12.86,78.47],[12.94,78.41],[13.28,78.59],[13.33,78.38],[13.59,78.4],[13.56,78.19],[13.66,78.17],[13.64,78.09],[13.86,78.11],[13.83,77.95],[13.96,77.99],[13.94,77.83],[13.74,77.72],[13.78,77.66],[13.68,77.46],[13.84,77.43],[13.92,77.18],[13.76,77.17],[13.75,77.0],[13.93,77.04],[14.16,76.9],[14.18,77.03],[14.06,77.03],[14.0,77.15],[14.03,77.32],[13.89,77.4],[14.13,77.35],[14.18,77.52],[14.34,77.4],[14.2,77.4],[14.34,77.29],[14.34,77.14],[14.22,77.1],[14.24,76.95],[14.4,76.89],[14.48,76.98],[14.47,76.88],[14.6,76.77],[14.94,76.87],[14.97,76.77],[15.08,76.78],[15.01,77.08],[15.13,77.16],[15.26,77.17],[15.5,76.97],[15.64,77.03],[15.64,77.12],[15.84,77.03],[15.91,77.08],[15.91,78.04],[15.83,78.12],[16.04,78.26],[16.09,78.41],[16.03,78.78],[16.22,78.95],[16.25,79.23],[16.57,79.27],[16.74,79.78],[16.65,79.97],[16.82,80.08],[16.91,80.02],[17.05,80.19],[16.82,80.38],[16.77,80.57],[16.93,80.59],[16.98,80.37],[17.07,80.38],[17.02,80.45],[17.15,80.57],[17.03,80.84],[17.21,80.91],[17.24,81.17],[17.4,81.34],[17.37,81.42],[17.73,81.58],[17.84,81.79],[17.94,81.81],[18.07,82.03],[17.99,82.25],[18.06,82.34],[18.2,82.31],[18.32,82.4],[18.32,82.34],[18.55,82.48],[18.24,82.64],[18.45,82.81],[18.36,82.91],[18.38,83.06],[18.62,83.06],[18.86,83.42],[19.0,83.31],[18.95,83.46],[19.08,83.47],[19.01,83.54],[19.16,83.63],[18.93,83.75],[19.02,83.8],[18.83,83.88],[18.75,84.1],[18.8,84.34],[19.02,84.42],[19.02,84.6],[19.17,84.68]]]},{"name":"Arunachal Pradesh","rings":[[[29.38,96.16],[29.23,96.25],[29.25,96.4],[29.07,96.12],[28.9,96.17],[29.07,96.53],[28.99,96.48],[28.77,96.62],[28.41,96.27],[28.34,96.4],[28.46,96.67],[28.19,97.4],[28.08,97.31],[28.02,97.42],[27.89,97.39],[27.89,97.25],[27.61,96.9],[27.45,96.91],[27.09,97.14],[27.19,96.86],[27.34,96.8],[27.36,96.62],[27.22,96.1],[26.88,95.73],[26.82,95.53],[26.69,95.42],[26.68,95.24],[27.04,95.2],[27.13,95.46],[27.26,95.52],[27.26,95.89],[27.36,96.02],[27.42,95.85],[27.55,95.88],[27.73,95.76],[27.96,95.98],[27.95,95.61],[27.55,94.46],[27.64,94.25],[27.52,94.27],[27.15,93.81],[27.07,93.83],[26.94,93.49],[26.91,93.02],[27.04,92.66],[26.96,92.59],[26.89,92.11],[27.16,92.03],[27.29,92.12],[27.48,92.02],[27.48,91.66],[27.58,91.57],[27.77,91.64],[27.86,91.56],[27.71,91.92],[27.86,92.24],[27.78,92.31],[27.82,92.56],[27.99,92.74],[28.12,92.69],[28.33,93.22],[28.44,93.19],[28.64,93.34],[28.67,93.93],[29.08,94.22],[29.23,94.56],[29.35,94.63],[29.16,94.8],[29.03,95.42],[29.36,95.78],[29.46,96.09],[29.38,96.16]]]},{"name":"Assam","rings":[[[27.95,95.97],[27.73,95.76],[27.55,95.88],[27.42,95.85],[27.36,96.02],[27.26,95.89],[27.26,95.52],[27.13,95.46],[26.93,94.89],[26.77,94.76],[26.66,94.47],[26.46,94.32],[26.55,94.28],[26.17,94.0],[25.91,93.98],[25.81,93.8],[25.96,93.77],[25.55,93.33],[25.3,93.47],[25.02,93.25],[24.81,93.2],[24.81,93.11],[24.41,93.04],[24.38,92.83],[24.52,92.77],[24.13,92.47],[24.25,92.42],[24.25,92.21],[24.9,92.24],[24.87,92.5],[24.98,92.42],[25.11,92.48],[25.22,92.81],[25.33,92.78],[25.46,92.57],[25.59,92.66],[25.56,92.57],[25.75,92.39],[25.67,92.16],[25.91,92.23],[25.94,92.16],[26.07,92.3],[26.0,91.92],[26.12,91.82],[25.9,91.67],[26.03,91.58],[25.87,91.53],[25.72,91.23],[25.86,91.2],[25.82,91.01],[25.95,90.95],[25.9,90.62],[25.96,90.59],[25.9,90.52],[26.02,90.48],[25.96,90.12],[25.74,89.9],[25.61,90.02],[25.48,89.86],[25.82,89.82],[25.94,89.89],[26.19,89.7],[26.31,89.72],[26.38,89.86],[26.74,89.87],[26.75,90.12],[26.9,90.42],[26.77,90.72],[26.8,91.69],[26.91,91.86],[26.85,92.06],[27.04,92.66],[26.91,93.02],[26.96,93.66],[27.52,94.26],[27.64,94.25],[27.55,94.46],[27.95,95.61],[27.95,95.97]]]},{"name":"Bihar","rings":[[[27.51,84.12],[27.39,84.29],[27.34,84.63],[27.22,84.69],[27.05,84.65],[26.96,84.96],[26.85,85.03],[26.87,85.2],[26.76,85.21],[26.87,85.64],[26.57,85.85],[26.67,86.03],[26.62,86.35],[26.42,86.73],[26.59,87.07],[26.45,87.09],[26.35,87.34],[26.44,87.46],[26.38,87.61],[26.49,87.89],[26.36,88.03],[26.53,88.11],[26.55,88.24],[26.49,88.19],[26.34,88.29],[26.15,87.97],[25.92,87.81],[25.69,88.06],[25.48,88.08],[25.54,87.93],[25.45,87.79],[25.2,87.84],[25.35,87.59],[25.2,87.48],[25.22,87.33],[25.09,87.3],[25.02,87.15],[24.61,87.06],[24.64,86.94],[24.54,86.92],[24.61,86.61],[24.37,86.46],[24.46,86.29],[24.59,86.33],[24.61,86.13],[24.78,86.06],[24.73,85.96],[24.82,85.74],[24.58,85.67],[24.53,85.3],[24.38,85.1],[24.44,85.08],[24.37,84.91],[24.53,84.8],[24.29,84.5],[24.45,84.3],[24.56,84.31],[24.48,84.12],[24.64,84.01],[24.53,83.88],[24.53,83.51],[24.62,83.55],[24.78,83.39],[25.02,83.33],[25.2,83.36],[25.43,83.85],[25.72,84.1],[25.66,84.29],[25.74,84.34],[25.68,84.5],[25.73,84.64],[25.88,84.54],[26.1,84.06],[26.23,84.01],[26.24,84.17],[26.37,84.18],[26.45,83.91],[26.64,84.09],[26.62,84.42],[26.74,84.24],[26.86,84.25],[26.89,84.06],[27.31,83.93],[27.32,83.84],[27.44,83.84],[27.51,84.12]]]},{"name":"Chandigarh","rings":[[[30.76,76.84],[30.66,76.81],[30.74,76.7],[30.76,76.84]]]},{"name":"Chhattisgarh","rings":[[[24.1,83.33],[23.82,83.7],[23.6,83.78],[23.56,83.94],[23.63,84.01],[23.14,84.04],[22.96,84.16],[23.02,84.2],[22.98,84.38],[22.88,84.38],[22.67,84.23],[22.57,84.01],[22.37,84.01],[22.2,83.63],[22.04,83.54],[21.85,83.59],[21.79,83.47],[21.68,83.43],[21.63,83.49],[21.62,83.39],[21.5,83.34],[21.35,83.41],[21.38,83.28],[21.14,83.2],[21.16,82.65],[20.83,82.47],[20.89,82.35],[20.56,82.33],[20.43,82.44],[20.06,82.4],[20.0,82.72],[19.85,82.72],[19.78,82.59],[19.87,82.6],[19.91,82.45],[19.84,82.35],[20.0,82.24],[20.01,82.03],[20.11,81.95],[20.05,81.88],[19.91,81.86],[19.79,82.07],[19.51,82.03],[19.42,82.19],[19.13,82.17],[18.92,82.25],[18.72,82.09],[18.66,81.89],[18.57,81.95],[18.35,81.75],[18.27,81.54],[17.81,81.39],[17.86,81.17],[17.79,81.05],[18.18,80.98],[18.14,80.87],[18.24,80.84],[18.18,80.74],[18.26,80.8],[18.41,80.73],[18.63,80.5],[18.59,80.35],[18.76,80.25],[18.82,80.35],[18.95,80.27],[19.24,80.39],[19.41,80.58],[19.31,80.62],[19.29,80.76],[19.36,80.85],[19.43,80.8],[19.47,80.9],[19.62,80.66],[19.82,80.55],[19.8,80.4],[19.87,80.5],[19.93,80.41],[19.93,80.53],[20.07,80.55],[20.15,80.4],[20.24,80.39],[20.34,80.62],[20.61,80.63],[20.62,80.49],[20.68,80.59],[20.93,80.55],[21.01,80.43],[21.17,80.46],[21.3,80.68],[21.71,80.72],[21.75,80.82],[22.11,80.91],[22.07,81.01],[22.44,81.12],[22.54,81.62],[22.66,81.77],[22.87,81.78],[22.96,81.95],[23.08,81.94],[23.14,82.16],[23.32,82.19],[23.41,81.99],[23.53,81.92],[23.5,81.61],[23.59,81.58],[23.72,81.69],[23.91,81.62],[23.81,81.79],[23.87,81.92],[23.78,82.52],[23.96,82.81],[23.89,83.14],[24.1,83.33]]]},{"name":"Dadra & Nagar Haveli and Daman & Diu","rings":[[[20.12,73.21],[20.05,73.18],[20.07,73.04],[20.27,72.91],[20.36,73.1],[20.29,73.17],[20.16,73.06],[20.21,73.17],[20.12,73.21]]]},{"name":"Dadra & Nagar Haveli and Daman & Diu","rings":[[[20.45,72.89],[20.37,72.89],[20.37,72.8],[20.45,72.89]],[[20.74,70.92],[20.71,71.0],[20.71,70.87],[20.74,70.92]]]},{"name":"Goa","rings":[[[15.78,73.87],[15.61,74.0],[15.66,74.25],[15.29,74.34],[15.26,74.25],[15.19,74.32],[14.92,74.2],[14.91,74.04],[15.08,73.91],[15.18,73.96],[15.36,73.88],[15.41,73.78],[15.41,73.94],[15.46,73.79],[15.51,73.83],[15.49,73.77],[15.73,73.68],[15.78,73.87]]]},{"name":"Gujarat","rings":[[[23.48,68.47],[23.4,68.48],[23.42,68.42],[23.48,68.47]],[[23.8,68.36],[23.8,68.43],[23.65,68.39],[23.6,68.2],[23.65,68.31],[23.64,68.23],[23.8,68.36]],[[23.83,68.5],[23.75,68.52],[23.74,68.44],[23.83,68.5]],[[23.88,68.4],[23.81,68.43],[23.79,68.33],[23.88,68.4]],[[23.95,68.53],[23.92,68.59],[23.87,68.49],[23.95,68.53]],[[23.98,68.36],[23.96,68.43],[23.68,68.24],[23.83,68.21],[23.98,68.36]],[[21.47,72.66],[21.55,72.74],[21.53,72.64],[21.62,72.63],[21.67,72.83],[21.68,72.53],[21.95,72.64],[21.88,72.52],[22.15,72.55],[22.27,72.92],[22.28,72.54],[22.2,72.49],[22.39,72.38],[22.23,72.42],[22.27,72.36],[22.12,72.34],[22.2,72.29],[21.93,72.28],[22.11,72.3],[22.04,72.17],[21.96,72.22],[21.98,72.15],[21.9,72.25],[21.74,72.27],[21.82,72.18],[21.63,72.31],[21.29,72.09],[21.2,72.11],[20.73,71.07],[20.75,70.86],[20.69,70.83],[20.85,70.44],[21.94,69.24],[22.31,68.94],[22.48,69.07],[22.39,69.07],[22.42,69.19],[22.31,69.16],[22.26,69.23],[22.34,69.49],[22.44,69.5],[22.32,69.58],[22.47,69.73],[22.4,69.8],[22.54,69.97],[22.55,70.16],[23.07,70.49],[22.93,70.35],[22.94,70.16],[23.01,70.14],[22.92,70.13],[22.85,69.8],[22.73,69.71],[22.84,69.2],[23.22,68.59],[23.31,68.69],[23.46,68.5],[23.64,68.49],[23.88,68.76],[23.75,68.53],[23.82,68.52],[23.92,68.66],[23.97,68.55],[23.97,68.75],[24.29,68.76],[24.32,68.82],[24.21,68.87],[24.3,68.94],[24.22,69.0],[24.29,69.59],[24.17,69.73],[24.17,70.02],[24.3,70.11],[24.42,70.57],[24.25,70.58],[24.23,70.83],[24.41,71.12],[24.45,71.0],[24.55,70.99],[24.69,71.1],[24.61,71.29],[24.67,71.79],[24.61,71.85],[24.68,71.87],[24.63,71.94],[24.7,72.07],[24.62,72.16],[24.62,72.35],[24.58,72.25],[24.51,72.44],[24.41,72.46],[24.51,72.54],[24.33,72.92],[24.5,73.09],[24.39,73.08],[24.36,73.23],[24.18,73.08],[24.01,73.24],[24.13,73.37],[23.93,73.42],[23.79,73.36],[23.62,73.51],[23.62,73.66],[23.45,73.63],[23.45,73.83],[23.34,73.89],[23.38,73.96],[23.29,74.1],[23.18,74.12],[23.19,74.24],[22.93,74.36],[22.91,74.46],[22.64,74.38],[22.54,74.04],[22.42,74.12],[22.48,74.19],[22.39,74.29],[22.32,74.19],[22.36,74.07],[22.09,74.18],[22.01,74.09],[21.96,74.14],[21.82,73.81],[21.67,73.89],[21.62,73.78],[21.5,73.86],[21.52,74.33],[21.48,74.06],[21.17,73.82],[21.17,73.58],[20.98,73.9],[20.74,73.94],[20.56,73.66],[20.71,73.45],[20.64,73.39],[20.54,73.49],[20.39,73.38],[20.21,73.42],[20.12,73.21],[20.21,73.17],[20.16,73.06],[20.29,73.17],[20.36,73.1],[20.28,72.91],[20.21,72.96],[20.14,72.73],[20.34,72.76],[20.41,72.9],[20.9,72.78],[20.95,72.85],[20.93,72.76],[21.14,72.72],[21.09,72.62],[21.47,72.66]]]},{"name":"Haryana","rings":[[[30.88,76.85],[30.68,77.17],[30.56,77.12],[30.48,77.22],[30.37,77.61],[29.77,77.13],[29.1,77.13],[28.9,77.23],[28.82,76.95],[28.63,76.94],[28.58,76.84],[28.5,76.89],[28.52,77.08],[28.4,77.17],[28.51,77.34],[28.41,77.48],[27.95,77.55],[27.78,77.24],[27.82,77.05],[27.73,77.09],[27.65,76.98],[27.69,76.89],[28.14,76.97],[28.22,76.87],[27.97,76.56],[28.05,76.46],[28.15,76.48],[28.18,76.3],[28.03,76.35],[28.05,76.19],[27.99,76.16],[27.84,76.23],[27.86,75.97],[27.93,75.93],[28.07,76.04],[28.09,75.94],[28.15,76.1],[28.61,75.56],[29.01,75.52],[29.14,75.37],[29.26,75.41],[29.23,75.09],[29.4,74.85],[29.33,74.6],[29.45,74.54],[29.53,74.62],[29.75,74.61],[29.79,74.47],[29.86,74.56],[29.95,74.53],[29.9,74.66],[29.99,74.81],[29.86,75.0],[29.91,75.09],[29.8,75.1],[29.84,75.19],[29.75,75.24],[29.66,75.17],[29.54,75.23],[29.8,75.45],[29.75,76.05],[29.86,76.25],[29.93,76.18],[30.1,76.27],[30.16,76.22],[30.11,76.34],[30.2,76.42],[30.08,76.55],[30.18,76.65],[30.26,76.56],[30.33,76.73],[30.42,76.74],[30.39,76.94],[30.89,76.78],[30.88,76.85]]]},{"name":"Himachal Pradesh","rings":[[[33.26,76.8],[33.03,76.94],[32.82,77.34],[32.97,77.73],[32.58,78.0],[32.76,78.39],[32.62,78.41],[32.5,78.3],[32.5,78.46],[32.41,78.54],[32.24,78.46],[32.22,78.61],[32.12,78.61],[32.0,78.79],[31.78,78.71],[31.61,78.85],[31.51,78.72],[31.11,79.01],[31.29,78.37],[31.15,77.91],[30.76,77.7],[30.53,77.82],[30.38,77.58],[30.54,77.14],[30.68,77.17],[31.0,76.63],[31.21,76.65],[31.28,76.44],[31.44,76.38],[31.32,76.31],[31.3,76.19],[31.95,75.91],[32.08,75.59],[32.16,75.68],[32.23,75.64],[32.42,75.95],[32.51,75.87],[32.76,75.93],[32.89,75.8],[32.9,76.0],[33.19,76.41],[33.18,76.75],[33.26,76.8]]]},{"name":"Jammu & Kashmir and Ladakh","rings":[[[37.02,74.73],[37.02,74.84],[36.91,74.92],[37.05,75.34],[36.81,75.47],[36.57,75.77],[36.18,76.64],[36.05,76.8],[35.95,76.72],[35.84,76.81],[35.72,77.36],[35.53,77.49],[35.53,77.32],[35.46,77.44],[35.52,77.73],[35.46,77.98],[35.61,77.95],[35.54,78.14],[35.67,78.2],[35.78,78.42],[35.89,78.96],[35.84,79.13],[35.98,79.22],[35.99,79.38],[35.9,79.42],[35.8,79.74],[35.84,80.0],[35.68,80.11],[35.61,80.29],[35.47,80.33],[34.72,80.07],[34.63,79.78],[34.48,79.79],[34.47,79.51],[34.24,79.59],[34.02,79.43],[34.07,79.17],[33.98,78.91],[33.62,79.11],[33.63,78.91],[33.33,78.99],[33.26,79.45],[33.01,79.33],[32.74,79.63],[32.53,79.45],[32.59,79.32],[32.34,78.98],[32.44,78.83],[32.7,78.76],[32.47,78.33],[32.76,78.39],[32.58,78.0],[32.97,77.73],[32.82,77.34],[33.03,76.94],[33.26,76.8],[33.18,76.75],[33.18,76.4],[32.88,75.96],[32.93,75.83],[32.64,75.94],[32.28,75.51],[32.49,75.03],[32.48,74.69],[32.6,74.64],[32.84,74.7],[32.75,74.63],[32.76,74.36],[33.09,73.63],[33.21,73.66],[33.37,73.56],[33.53,73.63],[33.62,73.56],[33.88,73.59],[34.38,73.39],[34.57,73.45],[34.57,73.65],[34.79,73.75],[34.88,74.03],[35.11,74.13],[35.23,73.72],[35.53,73.78],[35.63,73.27],[35.72,73.14],[35.88,73.09],[35.83,72.69],[35.92,72.53],[36.21,72.56],[36.46,72.99],[36.61,73.11],[36.7,73.08],[36.7,73.88],[36.91,73.69],[36.81,74.06],[36.99,74.43],[36.95,74.58],[37.05,74.59],[37.02,74.73]]]},{"name":"Jharkhand","rings":[[[25.32,87.61],[25.25,87.79],[25.09,87.78],[24.9,87.98],[24.77,87.82],[24.59,87.92],[24.58,87.78],[24.41,87.81],[24.24,87.64],[24.15,87.69],[24.12,87.5],[23.98,87.46],[24.04,87.24],[23.83,87.25],[23.83,86.8],[23.69,86.8],[23.63,86.45],[23.42,86.31],[23.59,86.05],[23.5,86.05],[23.45,85.87],[23.2,85.84],[23.13,85.92],[23.15,86.04],[23.0,86.22],[22.99,86.55],[22.93,86.44],[22.78,86.42],[22.58,86.77],[22.26,86.89],[22.21,86.75],[22.34,86.5],[22.3,86.44],[22.57,86.04],[22.46,85.96],[22.19,86.03],[21.97,85.91],[21.99,85.77],[22.11,85.81],[22.05,85.69],[22.16,85.4],[22.0,85.24],[22.09,84.99],[22.29,85.12],[22.48,85.07],[22.34,84.3],[22.52,84.01],[22.67,84.23],[22.94,84.4],[23.02,84.2],[22.96,84.16],[23.14,84.04],[23.33,84.08],[23.38,83.97],[23.63,84.01],[23.56,83.94],[23.6,83.78],[23.82,83.7],[24.1,83.33],[24.36,83.46],[24.5,83.4],[24.53,83.88],[24.64,84.0],[24.48,84.12],[24.56,84.31],[24.45,84.3],[24.29,84.5],[24.53,84.8],[24.37,84.91],[24.44,85.08],[24.38,85.1],[24.53,85.3],[24.58,85.67],[24.82,85.74],[24.73,85.96],[24.78,86.06],[24.61,86.13],[24.59,86.33],[24.46,86.29],[24.37,86.45],[24.61,86.61],[24.54,86.92],[24.64,86.94],[24.61,87.06],[25.07,87.18],[25.09,87.3],[25.22,87.33],[25.2,87.48],[25.31,87.5],[25.32,87.61]]]},{"name":"Karnataka","rings":[[[18.44,77.34],[18.39,77.41],[18.31,77.36],[18.28,77.61],[18.06,77.55],[17.97,77.66],[17.58,77.44],[17.5,77.69],[17.43,77.51],[17.22,77.38],[17.02,77.5],[16.59,77.47],[16.47,77.24],[16.3,77.6],[16.25,77.49],[15.93,77.51],[15.96,77.19],[15.84,77.03],[15.66,77.13],[15.5,76.97],[15.17,77.17],[15.01,77.08],[15.08,76.78],[14.97,76.77],[14.94,76.87],[14.6,76.77],[14.47,76.88],[14.48,76.98],[14.4,76.89],[14.24,76.95],[14.22,77.11],[14.34,77.16],[14.34,77.29],[14.2,77.39],[14.33,77.39],[14.28,77.5],[14.16,77.51],[14.13,77.35],[13.89,77.4],[14.03,77.32],[14.0,77.15],[14.06,77.03],[14.18,77.03],[14.16,76.9],[13.93,77.04],[13.75,77.0],[13.76,77.17],[13.92,77.18],[13.84,77.43],[13.69,77.48],[13.78,77.66],[13.74,77.72],[13.94,77.83],[13.96,77.99],[13.83,77.95],[13.85,78.12],[13.64,78.09],[13.66,78.17],[13.56,78.19],[13.59,78.4],[13.33,78.38],[13.27,78.59],[12.94,78.41],[12.86,78.47],[12.94,78.36],[12.76,78.23],[12.87,77.83],[12.67,77.74],[12.67,77.6],[12.37,77.62],[12.21,77.48],[12.18,77.74],[12.12,77.78],[11.95,77.68],[11.94,77.5],[11.76,77.43],[11.81,77.25],[11.72,77.12],[11.79,76.91],[11.58,76.85],[11.67,76.42],[11.76,76.42],[11.86,76.11],[11.98,76.11],[11.95,75.87],[12.08,75.8],[12.29,75.42],[12.5,75.42],[12.46,75.34],[12.54,75.27],[12.59,75.33],[12.66,75.05],[12.79,74.99],[12.76,74.86],[13.36,74.69],[13.46,74.75],[13.63,74.66],[13.64,74.76],[13.71,74.67],[13.64,74.66],[13.99,74.52],[14.27,74.43],[14.24,74.53],[14.27,74.43],[14.51,74.36],[14.47,74.44],[14.56,74.37],[14.52,74.31],[14.59,74.3],[14.62,74.43],[14.61,74.28],[14.74,74.24],[14.8,74.09],[14.87,74.25],[14.9,74.09],[14.97,74.26],[15.19,74.32],[15.26,74.25],[15.29,74.34],[15.66,74.25],[15.67,74.09],[15.79,74.22],[15.78,74.36],[16.04,74.47],[16.05,74.36],[16.1,74.49],[16.23,74.5],[16.27,74.32],[16.4,74.36],[16.55,74.27],[16.53,74.38],[16.66,74.47],[16.55,74.57],[16.61,74.69],[16.72,74.69],[16.77,74.92],[16.94,74.93],[16.95,75.09],[16.84,75.21],[16.95,75.28],[16.96,75.67],[17.38,75.58],[17.48,75.63],[17.37,75.79],[17.42,75.89],[17.33,75.93],[17.37,76.12],[17.3,76.18],[17.38,76.25],[17.31,76.38],[17.6,76.33],[17.76,76.53],[17.68,76.69],[17.83,76.79],[17.9,76.74],[17.92,76.92],[18.19,76.96],[18.15,77.11],[18.41,77.24],[18.44,77.34]]]},{"name":"Kerala","rings":[[[12.79,75.0],[12.66,75.05],[12.59,75.33],[12.56,75.27],[12.46,75.34],[12.5,75.42],[12.29,75.42],[12.16,75.58],[12.08,75.8],[11.95,75.88],[11.98,76.11],[11.85,76.12],[11.76,76.42],[11.64,76.44],[11.57,76.23],[11.47,76.25],[11.36,76.55],[11.19,76.46],[11.22,76.74],[11.15,76.7],[11.05,76.8],[10.94,76.66],[10.78,76.91],[10.62,76.81],[10.3,76.83],[10.22,76.98],[10.35,77.24],[10.22,77.3],[10.1,77.2],[9.97,77.28],[9.62,77.17],[9.6,77.36],[9.51,77.41],[9.02,77.15],[8.87,77.26],[8.75,77.17],[8.55,77.28],[8.32,77.18],[8.38,76.98],[8.9,76.55],[11.17,75.82],[11.71,75.54],[12.0,75.2],[12.76,74.86],[12.79,75.0]]]},{"name":"Lakshadweep","rings":[[[11.84,71.84],[11.87,71.76],[12.0,71.77],[11.84,71.84]],[[11.19,72.1],[11.12,72.06],[11.19,72.0],[11.19,72.1]]]},{"name":"Madhya Pradesh","rings":[[[26.86,78.37],[26.68,79.0],[26.57,78.99],[26.34,79.14],[26.23,78.99],[26.08,79.01],[25.79,78.87],[25.74,78.75],[25.62,78.81],[25.56,78.44],[25.37,78.3],[25.12,78.45],[24.85,78.17],[24.66,78.28],[24.52,78.23],[24.27,78.39],[24.39,78.51],[24.18,78.8],[24.35,78.97],[24.64,78.89],[24.6,78.76],[24.81,78.79],[24.96,78.63],[25.25,78.58],[25.28,78.43],[25.44,78.66],[25.35,78.77],[25.43,78.82],[25.5,78.74],[25.43,78.84],[25.56,78.89],[25.37,78.99],[25.3,78.79],[25.22,78.85],[25.34,78.96],[25.16,78.88],[25.27,79.01],[25.14,79.03],[25.19,79.09],[25.11,79.13],[25.11,79.28],[25.24,79.28],[25.21,79.36],[25.27,79.26],[25.34,79.31],[25.26,79.5],[25.11,79.4],[25.08,79.5],[25.17,79.57],[25.09,79.86],[25.24,79.86],[25.42,80.26],[25.17,80.43],[25.06,80.29],[25.0,80.32],[25.08,80.45],[24.98,80.46],[25.0,80.55],[25.1,80.48],[25.07,80.61],[25.15,80.6],[25.06,80.78],[25.13,80.71],[25.11,80.84],[25.19,80.89],[24.94,80.81],[24.89,81.14],[25.16,81.28],[25.07,81.49],[25.19,81.58],[25.06,81.61],[25.01,81.91],[24.83,81.97],[24.82,82.2],[24.74,82.18],[24.77,82.25],[24.61,82.3],[24.6,82.42],[24.7,82.43],[24.7,82.67],[24.6,82.8],[24.55,82.72],[24.29,82.77],[24.13,82.67],[23.96,82.82],[23.84,82.64],[23.78,82.5],[23.87,81.92],[23.81,81.82],[23.92,81.67],[23.89,81.61],[23.72,81.69],[23.59,81.58],[23.5,81.61],[23.53,81.92],[23.41,81.99],[23.32,82.19],[23.14,82.16],[23.08,81.94],[22.96,81.95],[22.87,81.78],[22.66,81.77],[22.54,81.62],[22.44,81.12],[22.07,81.01],[22.11,80.91],[21.75,80.82],[21.71,80.72],[21.34,80.67],[21.38,80.41],[21.62,80.27],[21.52,79.92],[21.6,79.74],[21.54,79.54],[21.67,79.5],[21.72,79.23],[21.65,79.23],[21.59,78.92],[21.49,78.94],[21.5,78.44],[21.62,78.38],[21.39,77.94],[21.36,77.59],[21.38,77.49],[21.53,77.42],[21.54,77.61],[21.7,77.55],[21.76,77.29],[21.59,76.8],[21.19,76.62],[21.2,76.49],[21.07,76.38],[21.08,76.17],[21.37,76.1],[21.41,75.22],[21.63,74.9],[21.68,74.55],[22.02,74.44],[21.95,74.14],[22.01,74.09],[22.09,74.18],[22.36,74.07],[22.32,74.19],[22.39,74.29],[22.48,74.19],[22.42,74.12],[22.54,74.04],[22.64,74.38],[22.86,74.48],[23.06,74.32],[23.21,74.75],[23.33,74.52],[23.63,74.94],[23.86,74.91],[24.03,74.99],[24.26,74.89],[24.28,74.75],[24.46,74.86],[24.51,74.71],[24.79,74.8],[24.65,74.89],[24.77,75.02],[24.79,74.85],[24.96,74.83],[24.86,75.05],[25.04,75.16],[25.04,75.35],[24.89,75.26],[24.86,75.42],[24.81,75.31],[24.91,75.21],[24.72,75.22],[24.73,75.84],[24.45,75.91],[24.4,75.73],[24.24,75.83],[24.14,75.75],[24.07,75.84],[23.96,75.7],[24.05,75.52],[23.92,75.46],[23.8,75.58],[23.76,75.69],[23.9,75.7],[23.85,75.78],[23.93,75.98],[24.02,75.96],[24.09,76.14],[24.33,76.19],[24.21,76.22],[24.23,76.47],[24.16,76.53],[24.28,76.7],[24.17,76.7],[24.13,76.9],[24.2,76.95],[24.53,76.82],[24.46,76.97],[24.57,77.07],[24.71,77.03],[24.82,76.81],[24.87,76.95],[25.0,76.86],[25.11,77.4],[25.41,77.37],[25.31,77.21],[25.31,76.78],[25.44,76.57],[25.71,76.49],[26.09,76.9],[26.66,77.9],[26.68,78.09],[26.8,78.11],[26.86,78.37]]]},{"name":"Maharashtra","rings":[[[22.01,74.45],[21.66,74.59],[21.63,74.9],[21.39,75.3],[21.37,76.1],[21.12,76.14],[21.07,76.28],[21.19,76.62],[21.59,76.8],[21.76,77.29],[21.77,77.48],[21.54,77.61],[21.54,77.42],[21.38,77.49],[21.36,77.71],[21.39,77.94],[21.62,78.38],[21.5,78.44],[21.49,78.94],[21.59,78.92],[21.65,79.23],[21.72,79.23],[21.67,79.5],[21.54,79.54],[21.6,79.74],[21.52,79.92],[21.62,80.27],[21.38,80.41],[21.31,80.68],[21.1,80.44],[20.68,80.59],[20.62,80.49],[20.61,80.63],[20.34,80.62],[20.24,80.39],[20.15,80.4],[20.07,80.55],[19.93,80.53],[19.93,80.41],[19.87,80.5],[19.8,80.4],[19.82,80.55],[19.62,80.66],[19.47,80.9],[19.43,80.8],[19.36,80.85],[19.29,80.76],[19.31,80.62],[19.41,80.58],[19.34,80.48],[18.99,80.28],[18.82,80.35],[18.68,80.12],[18.84,79.9],[19.03,79.94],[19.11,79.86],[19.17,79.95],[19.4,79.98],[19.6,79.79],[19.5,79.48],[19.61,79.25],[19.46,79.18],[19.55,78.96],[19.65,78.97],[19.66,78.86],[19.76,78.85],[19.79,78.5],[19.91,78.31],[19.78,78.37],[19.66,78.27],[19.46,78.31],[19.41,78.19],[19.24,78.17],[19.34,77.95],[19.3,77.86],[19.09,77.85],[19.03,77.76],[18.82,77.95],[18.71,77.76],[18.56,77.74],[18.55,77.6],[18.43,77.53],[18.31,77.57],[18.31,77.36],[18.39,77.41],[18.46,77.33],[18.15,77.11],[18.19,76.96],[17.92,76.92],[17.9,76.74],[17.83,76.79],[17.68,76.69],[17.76,76.53],[17.6,76.33],[17.31,76.38],[17.38,76.25],[17.3,76.18],[17.37,76.12],[17.33,75.93],[17.42,75.89],[17.37,75.79],[17.48,75.63],[17.38,75.58],[16.96,75.67],[16.95,75.28],[16.84,75.21],[16.95,75.09],[16.94,74.93],[16.77,74.92],[16.72,74.69],[16.61,74.69],[16.55,74.57],[16.66,74.47],[16.53,74.38],[16.54,74.27],[16.4,74.36],[16.27,74.33],[16.2,74.51],[16.09,74.48],[16.05,74.36],[16.04,74.47],[15.78,74.36],[15.79,74.22],[15.61,74.02],[15.8,73.86],[15.73,73.68],[16.06,73.46],[16.38,73.37],[16.41,73.47],[16.39,73.37],[16.53,73.31],[16.6,73.32],[16.59,73.4],[16.74,73.3],[16.97,73.33],[17.3,73.19],[17.32,73.25],[17.41,73.17],[17.83,73.13],[18.21,72.93],[19.94,72.65],[19.9,72.77],[20.08,72.7],[20.23,72.86],[20.05,73.17],[20.21,73.3],[20.2,73.42],[20.71,73.45],[20.56,73.66],[20.74,73.94],[20.98,73.9],[21.17,73.58],[21.17,73.82],[21.4,73.95],[21.54,74.33],[21.5,73.86],[21.62,73.78],[21.7,73.89],[21.82,73.81],[22.01,74.45]]]},{"name":"Manipur","rings":[[[25.64,94.58],[25.51,94.56],[25.45,94.68],[25.21,94.58],[25.13,94.74],[25.04,94.75],[24.33,94.32],[23.85,94.16],[24.0,93.75],[23.94,93.51],[24.11,93.35],[24.02,93.25],[24.08,93.25],[24.04,93.1],[24.11,92.97],[24.81,93.11],[24.81,93.2],[25.26,93.4],[25.3,93.47],[25.2,93.61],[25.56,93.84],[25.59,94.01],[25.49,94.31],[25.64,94.58]]]},{"name":"Meghalaya","rings":[[[26.1,91.86],[26.0,91.92],[26.07,92.3],[25.94,92.16],[25.91,92.23],[25.67,92.16],[25.75,92.39],[25.56,92.57],[25.59,92.66],[25.46,92.57],[25.33,92.78],[25.21,92.8],[25.03,92.42],[25.19,92.08],[25.14,90.45],[25.3,89.84],[25.54,89.87],[25.61,90.02],[25.74,89.9],[25.96,90.12],[26.02,90.48],[25.9,90.52],[25.96,90.59],[25.9,90.62],[25.95,90.95],[25.82,91.01],[25.86,91.2],[25.72,91.23],[25.87,91.53],[26.03,91.58],[25.9,91.67],[26.06,91.73],[26.1,91.86]]]},{"name":"Mizoram","rings":[[[24.42,92.8],[24.39,93.02],[24.11,92.97],[24.05,93.34],[23.68,93.44],[23.14,93.39],[23.0,93.3],[23.04,93.13],[22.53,93.11],[22.26,93.21],[22.18,93.15],[22.2,93.04],[21.98,93.01],[22.03,92.95],[21.94,92.91],[22.15,92.72],[21.98,92.61],[23.81,92.26],[23.91,92.33],[24.25,92.3],[24.25,92.42],[24.13,92.47],[24.52,92.77],[24.42,92.8]]]},{"name":"Nagaland","rings":[[[26.93,95.22],[26.68,95.24],[26.45,95.07],[26.07,95.18],[25.9,95.02],[25.75,95.05],[25.56,94.9],[25.46,94.63],[25.51,94.56],[25.69,94.57],[25.49,94.31],[25.59,94.01],[25.56,93.84],[25.2,93.61],[25.24,93.5],[25.43,93.46],[25.55,93.33],[25.96,93.77],[25.81,93.8],[25.91,93.98],[26.17,94.0],[26.55,94.28],[26.46,94.32],[26.66,94.47],[26.77,94.76],[26.95,94.92],[26.92,95.02],[27.04,95.2],[26.93,95.22]]]},{"name":"Delhi","rings":[[[28.87,77.09],[28.86,77.22],[28.71,77.33],[28.5,77.35],[28.41,77.22],[28.55,76.85],[28.63,76.94],[28.82,76.95],[28.87,77.09]]]},{"name":"Puducherry","rings":[[[11.0,79.77],[10.99,79.85],[10.83,79.85],[10.93,79.72],[11.0,79.77]],[[11.84,79.74],[11.79,79.8],[11.79,79.71],[11.84,79.74]],[[12.02,79.7],[11.92,79.75],[11.96,79.84],[11.83,79.81],[11.88,79.67],[11.91,79.74],[12.02,79.7]]]},{"name":"Punjab","rings":[[[32.49,75.89],[32.42,75.95],[32.23,75.64],[32.16,75.68],[32.08,75.59],[31.95,75.91],[31.3,76.19],[31.32,76.31],[31.44,76.38],[31.28,76.44],[31.22,76.64],[31.0,76.62],[30.79,76.86],[30.74,76.7],[30.6,76.92],[30.38,76.94],[30.42,76.74],[30.33,76.73],[30.26,76.56],[30.18,76.65],[30.08,76.55],[30.2,76.42],[30.11,76.34],[30.16,76.22],[30.1,76.27],[29.93,76.18],[29.86,76.25],[29.75,76.05],[29.8,75.45],[29.54,75.23],[29.66,75.17],[29.75,75.24],[29.84,75.19],[29.8,75.1],[29.91,75.09],[29.86,75.0],[29.99,74.81],[29.9,74.65],[29.97,73.9],[30.12,73.98],[30.36,73.89],[30.49,73.94],[30.52,74.08],[30.9,74.37],[31.1,74.71],[31.14,74.52],[31.32,74.53],[31.46,74.66],[31.72,74.49],[31.89,74.61],[32.07,74.93],[32.1,75.27],[32.23,75.38],[32.34,75.34],[32.28,75.52],[32.58,75.89],[32.49,75.89]]]},{"name":"Rajasthan","rings":[[[29.98,73.9],[29.94,74.53],[29.76,74.48],[29.75,74.61],[29.53,74.62],[29.45,74.54],[29.33,74.6],[29.4,74.85],[29.23,75.09],[29.26,75.41],[29.14,75.37],[29.01,75.52],[28.61,75.56],[28.15,76.1],[28.09,75.94],[28.07,76.04],[27.93,75.93],[27.86,75.97],[27.84,76.23],[27.99,76.16],[28.05,76.19],[28.03,76.35],[28.18,76.3],[28.15,76.48],[28.05,76.46],[27.97,76.56],[28.21,76.81],[28.2,76.91],[28.14,76.97],[27.65,76.91],[27.73,77.09],[27.82,77.05],[27.79,77.31],[27.52,77.34],[27.39,77.44],[27.34,77.62],[27.2,77.68],[27.09,77.51],[27.02,77.76],[26.86,77.43],[26.74,77.46],[26.84,77.51],[26.93,77.76],[26.86,78.03],[26.95,78.12],[26.92,78.27],[26.79,78.11],[26.68,78.09],[26.66,77.9],[26.23,77.13],[25.71,76.49],[25.44,76.57],[25.31,76.78],[25.31,77.21],[25.41,77.37],[25.11,77.4],[25.0,76.86],[24.87,76.95],[24.82,76.81],[24.71,77.03],[24.57,77.07],[24.46,76.97],[24.53,76.82],[24.2,76.95],[24.13,76.9],[24.17,76.7],[24.28,76.7],[24.16,76.53],[24.23,76.47],[24.21,76.22],[24.33,76.19],[24.09,76.14],[24.02,75.96],[23.93,75.98],[23.85,75.78],[23.9,75.7],[23.76,75.69],[23.8,75.58],[23.92,75.46],[24.05,75.52],[23.96,75.7],[24.07,75.84],[24.14,75.75],[24.24,75.83],[24.4,75.73],[24.45,75.91],[24.73,75.84],[24.72,75.22],[24.91,75.21],[24.81,75.31],[24.86,75.42],[24.89,75.26],[25.04,75.35],[25.04,75.16],[24.86,75.05],[24.97,74.85],[24.79,74.85],[24.75,75.02],[24.65,74.89],[24.79,74.8],[24.51,74.71],[24.46,74.86],[24.28,74.75],[24.26,74.89],[24.03,74.99],[23.86,74.91],[23.63,74.94],[23.33,74.52],[23.21,74.75],[23.06,74.32],[23.38,73.97],[23.34,73.89],[23.45,73.83],[23.45,73.63],[23.62,73.66],[23.62,73.51],[23.79,73.36],[23.93,73.42],[24.13,73.37],[24.01,73.24],[24.18,73.08],[24.36,73.23],[24.39,73.08],[24.5,73.09],[24.33,72.92],[24.51,72.54],[24.41,72.46],[24.51,72.44],[24.58,72.25],[24.62,72.35],[24.62,72.16],[24.7,72.07],[24.63,71.94],[24.68,71.87],[24.61,71.85],[24.67,71.79],[24.61,71.29],[24.69,71.09],[25.15,70.89],[25.4,70.67],[25.71,70.66],[25.71,70.28],[25.93,70.1],[26.55,70.17],[26.6,69.8],[26.81,69.48],[27.18,69.59],[27.56,70.03],[27.81,70.14],[28.01,70.37],[28.01,70.59],[27.75,70.74],[27.71,70.88],[27.96,71.9],[28.13,71.94],[28.39,72.2],[28.77,72.39],[29.03,72.95],[29.56,73.28],[29.94,73.4],[30.2,73.98],[29.98,73.9]]]},{"name":"Sikkim","rings":[[[28.1,88.65],[28.02,88.84],[27.89,88.89],[27.56,88.78],[27.28,88.91],[27.14,88.74],[27.19,88.59],[27.08,88.44],[27.14,88.1],[27.22,88.02],[27.79,88.2],[27.95,88.13],[28.1,88.65]]]},{"name":"Tamil Nadu","rings":[[[9.3,79.33],[9.17,79.43],[9.28,79.21],[9.3,79.33]],[[11.88,79.69],[11.85,79.81],[11.79,79.71],[11.79,79.8],[11.01,79.86],[10.95,79.72],[10.82,79.85],[10.29,79.88],[10.36,79.53],[10.26,79.3],[10.04,79.26],[9.48,78.89],[9.3,79.05],[9.28,79.19],[9.05,78.21],[9.0,78.27],[8.37,78.07],[8.08,77.55],[8.13,77.31],[8.29,77.1],[8.55,77.28],[8.75,77.17],[8.87,77.26],[9.02,77.15],[9.51,77.41],[9.6,77.36],[9.62,77.17],[9.97,77.28],[10.11,77.2],[10.22,77.3],[10.35,77.24],[10.22,76.98],[10.3,76.83],[10.62,76.81],[10.78,76.91],[10.94,76.66],[11.05,76.8],[11.15,76.7],[11.22,76.74],[11.19,76.46],[11.36,76.55],[11.47,76.25],[11.57,76.23],[11.71,76.51],[11.62,76.57],[11.58,76.85],[11.79,76.91],[11.72,77.12],[11.81,77.25],[11.76,77.43],[11.94,77.5],[11.95,77.68],[12.12,77.78],[12.25,77.47],[12.37,77.62],[12.67,77.6],[12.67,77.74],[12.87,77.83],[12.85,78.06],[12.76,78.23],[12.69,78.2],[12.62,78.47],[13.07,78.71],[13.02,79.17],[13.15,79.23],[13.11,79.32],[13.2,79.44],[13.33,79.41],[13.29,79.68],[13.21,79.76],[13.29,79.73],[13.35,79.94],[13.5,80.05],[13.54,80.0],[13.47,80.24],[13.56,80.27],[13.29,80.35],[12.47,80.16],[11.96,79.84],[11.92,79.75],[12.0,79.77],[12.01,79.66],[11.88,79.69]]]},{"name":"Telangana","rings":[[[19.88,78.34],[19.76,78.84],[19.66,78.86],[19.65,78.97],[19.55,78.96],[19.46,79.18],[19.61,79.25],[19.5,79.48],[19.6,79.79],[19.4,79.98],[19.17,79.95],[19.11,79.86],[19.03,79.94],[18.81,79.92],[18.52,80.64],[18.26,80.8],[18.18,80.74],[18.24,80.84],[18.14,80.87],[18.18,80.98],[17.8,81.04],[17.85,81.8],[17.73,81.58],[17.38,81.44],[17.21,80.91],[17.04,80.85],[17.15,80.57],[17.02,80.45],[17.07,80.38],[16.98,80.37],[16.93,80.59],[16.77,80.57],[16.82,80.38],[17.05,80.19],[16.91,80.02],[16.82,80.08],[16.65,79.97],[16.74,79.78],[16.57,79.27],[16.25,79.23],[16.22,78.95],[16.03,78.78],[16.09,78.41],[16.04,78.26],[15.83,78.12],[15.91,78.04],[15.88,77.66],[15.93,77.51],[16.04,77.5],[16.25,77.49],[16.34,77.6],[16.47,77.24],[16.59,77.47],[17.02,77.5],[17.22,77.38],[17.43,77.51],[17.5,77.69],[17.58,77.44],[17.97,77.66],[18.06,77.55],[18.28,77.61],[18.43,77.53],[18.55,77.6],[18.56,77.74],[18.81,77.84],[18.82,77.95],[19.03,77.76],[19.09,77.85],[19.3,77.86],[19.34,77.95],[19.24,78.17],[19.41,78.19],[19.46,78.31],[19.88,78.34]]]},{"name":"Tripura","rings":[[[24.5,92.22],[24.38,92.27],[24.25,92.21],[24.14,92.34],[23.72,92.27],[23.64,92.08],[23.73,91.96],[23.48,91.98],[23.28,91.78],[23.1,91.83],[22.94,91.62],[23.28,91.42],[23.07,91.42],[23.1,91.36],[23.73,91.16],[23.75,91.23],[23.98,91.28],[23.98,91.39],[24.11,91.38],[24.08,91.6],[24.23,91.67],[24.14,91.76],[24.25,91.75],[24.14,91.91],[24.34,91.93],[24.38,92.12],[24.52,92.16],[24.5,92.22]]]},{"name":"Uttar Pradesh","rings":[[[30.4,77.6],[30.24,77.94],[29.87,77.71],[29.68,77.81],[29.7,77.96],[29.54,78.0],[29.79,78.34],[29.77,78.42],[29.56,78.62],[29.45,78.94],[29.31,78.73],[29.14,78.91],[29.12,79.14],[29.02,79.17],[28.96,79.37],[28.85,79.42],[28.89,79.79],[28.8,79.8],[28.84,79.87],[28.71,79.98],[28.82,80.12],[28.56,80.52],[28.67,80.51],[28.68,80.58],[28.36,81.22],[28.14,81.32],[28.17,81.43],[27.86,81.89],[27.92,82.08],[27.68,82.46],[27.73,82.71],[27.5,82.74],[27.45,83.18],[27.33,83.31],[27.48,83.39],[27.47,83.61],[27.32,83.93],[26.89,84.06],[26.86,84.25],[26.74,84.24],[26.62,84.42],[26.64,84.09],[26.54,84.06],[26.52,83.91],[26.45,83.91],[26.37,84.18],[26.24,84.17],[26.18,84.01],[25.99,84.17],[25.88,84.54],[25.73,84.64],[25.68,84.5],[25.74,84.34],[25.66,84.29],[25.72,84.1],[25.43,83.85],[25.18,83.34],[24.87,83.36],[24.62,83.55],[24.5,83.4],[24.36,83.46],[23.92,83.2],[23.88,82.95],[24.13,82.67],[24.29,82.77],[24.38,82.72],[24.55,82.72],[24.55,82.81],[24.64,82.77],[24.7,82.44],[24.6,82.42],[24.61,82.3],[24.77,82.25],[24.74,82.18],[24.82,82.2],[24.83,81.97],[25.01,81.91],[25.06,81.61],[25.19,81.59],[25.07,81.49],[25.16,81.28],[24.89,81.14],[24.94,80.81],[25.19,80.89],[25.11,80.84],[25.13,80.71],[25.06,80.78],[25.15,80.6],[25.07,80.61],[25.1,80.48],[25.0,80.55],[24.98,80.46],[25.08,80.45],[25.02,80.29],[25.17,80.43],[25.42,80.26],[25.24,79.86],[25.09,79.86],[25.17,79.57],[25.08,79.5],[25.11,79.4],[25.26,79.5],[25.34,79.31],[25.13,79.31],[25.11,79.14],[25.19,79.09],[25.14,79.03],[25.27,79.01],[25.19,79.0],[25.16,78.88],[25.34,78.96],[25.22,78.85],[25.29,78.79],[25.37,78.99],[25.55,78.94],[25.43,78.84],[25.5,78.74],[25.43,78.82],[25.35,78.77],[25.44,78.66],[25.28,78.43],[25.25,78.58],[24.96,78.63],[24.81,78.79],[24.6,78.76],[24.64,78.89],[24.35,78.97],[24.18,78.8],[24.39,78.51],[24.27,78.41],[24.3,78.35],[24.85,78.17],[25.12,78.45],[25.37,78.3],[25.56,78.44],[25.62,78.81],[25.74,78.75],[25.79,78.87],[26.44,79.14],[26.57,78.99],[26.68,79.0],[26.87,78.36],[26.81,78.26],[26.95,78.22],[26.86,78.03],[26.93,77.76],[26.77,77.44],[26.86,77.43],[27.02,77.76],[27.07,77.52],[27.2,77.68],[27.61,77.32],[27.8,77.28],[27.94,77.54],[28.08,77.48],[28.24,77.55],[28.56,77.31],[28.71,77.33],[28.79,77.21],[29.6,77.1],[29.92,77.2],[30.1,77.43],[30.4,77.6]]]},{"name":"Uttarakhand","rings":[[[31.35,79.21],[31.03,79.43],[30.94,79.61],[30.98,79.87],[30.76,80.24],[30.57,80.23],[30.25,81.03],[29.75,80.37],[29.6,80.41],[29.44,80.25],[29.2,80.3],[29.11,80.15],[28.71,80.0],[28.84,79.87],[28.8,79.8],[28.89,79.79],[28.85,79.42],[28.96,79.37],[29.02,79.17],[29.12,79.14],[29.14,78.91],[29.31,78.73],[29.45,78.94],[29.57,78.59],[29.74,78.5],[29.79,78.34],[29.54,78.0],[29.7,77.96],[29.68,77.81],[29.87,77.71],[30.24,77.94],[30.41,77.58],[30.53,77.82],[30.76,77.7],[31.15,77.9],[31.29,78.37],[31.1,78.96],[31.11,79.01],[31.33,78.94],[31.46,79.06],[31.35,79.21]]]},{"name":"West Bengal","rings":[[[21.76,88.22],[21.68,88.31],[21.56,88.29],[21.76,88.22]],[[21.77,88.83],[21.62,88.85],[21.7,88.76],[21.77,88.83]],[[21.86,88.33],[21.79,88.38],[21.71,88.31],[21.81,88.26],[21.86,88.33]],[[21.88,88.14],[21.63,88.11],[21.68,88.04],[21.88,88.14]],[[21.89,88.98],[21.83,89.03],[21.77,88.97],[21.89,88.98]],[[21.91,88.45],[21.79,88.46],[21.83,88.39],[21.91,88.45]],[[21.92,88.84],[21.87,88.98],[21.81,88.89],[21.92,88.84]],[[22.02,88.81],[22.01,88.9],[21.93,88.91],[21.96,88.75],[22.02,88.81]],[[22.05,89.02],[21.93,89.06],[21.99,88.97],[22.05,89.02]],[[22.19,88.95],[22.02,88.92],[21.9,89.01],[21.99,88.91],[22.19,88.95]],[[22.2,89.0],[22.05,89.04],[22.04,88.98],[22.2,89.0]],[[22.21,88.69],[22.17,88.79],[22.09,88.69],[22.0,88.72],[22.11,88.63],[22.21,88.69]],[[22.38,88.98],[22.13,89.06],[22.26,88.95],[22.38,88.98]],[[22.57,88.92],[22.43,89.0],[22.31,88.94],[22.57,88.92]],[[27.16,88.09],[27.08,88.44],[27.19,88.6],[27.11,88.88],[26.95,88.88],[26.94,89.03],[26.81,89.14],[26.87,89.38],[26.78,89.65],[26.72,89.64],[26.7,89.86],[26.45,89.88],[26.3,89.72],[26.17,89.74],[26.23,89.65],[26.16,89.6],[26.07,89.65],[25.97,89.56],[26.14,89.16],[26.4,89.09],[26.46,88.97],[26.41,88.92],[26.24,89.05],[26.27,88.68],[26.35,88.75],[26.59,88.38],[26.47,88.34],[26.46,88.49],[26.36,88.53],[26.15,88.18],[25.8,88.11],[25.81,88.28],[25.51,88.54],[25.52,88.8],[25.36,88.85],[25.27,89.01],[25.17,88.92],[25.21,88.44],[24.94,88.4],[24.87,88.33],[24.93,88.14],[24.86,88.18],[24.67,88.01],[24.38,88.34],[24.27,88.74],[24.11,88.7],[23.99,88.78],[23.86,88.58],[23.64,88.56],[23.5,88.8],[23.25,88.72],[23.21,89.0],[23.01,88.85],[22.84,88.97],[22.57,88.94],[22.43,88.85],[22.56,88.77],[22.55,88.67],[22.43,88.85],[22.36,88.82],[22.23,88.95],[22.29,88.84],[22.16,88.92],[22.25,88.88],[22.21,88.81],[22.29,88.81],[22.17,88.83],[22.2,88.75],[22.26,88.79],[22.21,88.64],[22.34,88.67],[22.11,88.62],[22.19,88.57],[21.92,88.61],[21.97,88.55],[21.9,88.57],[21.88,88.49],[22.04,88.56],[21.89,88.47],[22.01,88.46],[21.89,88.41],[21.97,88.37],[21.8,88.39],[21.93,88.36],[21.86,88.35],[21.88,88.27],[21.73,88.27],[21.88,88.16],[22.17,88.2],[22.21,88.07],[22.3,88.11],[22.25,87.98],[22.44,87.88],[22.26,87.94],[22.1,88.19],[22.01,88.06],[22.1,87.96],[22.01,88.05],[21.83,87.96],[21.6,87.49],[21.77,87.45],[21.81,87.28],[21.96,87.24],[21.87,87.03],[22.05,87.02],[22.15,86.72],[22.3,86.89],[22.43,86.77],[22.58,86.77],[22.78,86.42],[22.93,86.44],[22.99,86.55],[23.0,86.21],[23.15,86.04],[23.13,85.92],[23.27,85.83],[23.47,85.87],[23.49,86.05],[23.59,86.04],[23.42,86.31],[23.63,86.45],[23.69,86.8],[23.83,86.8],[23.83,87.25],[24.04,87.24],[23.98,87.46],[24.12,87.5],[24.15,87.69],[24.24,87.64],[24.41,87.81],[24.58,87.78],[24.59,87.92],[24.77,87.82],[24.9,87.98],[25.1,87.78],[25.28,87.86],[25.41,87.77],[25.54,87.93],[25.5,88.08],[25.69,88.06],[25.92,87.81],[26.04,87.85],[26.35,88.3],[26.49,88.19],[26.55,88.24],[26.55,88.11],[26.86,88.18],[27.11,87.99],[27.22,88.02],[27.16,88.09]]]},{"name":"Odisha","rings":[[[22.53,86.08],[22.22,86.73],[22.15,86.72],[22.08,86.97],[21.87,87.03],[21.96,87.23],[21.81,87.28],[21.73,87.47],[21.6,87.49],[21.46,87.07],[21.22,86.87],[20.82,86.98],[20.75,86.79],[20.71,87.06],[20.48,86.73],[20.33,86.78],[20.18,86.54],[19.95,86.38],[19.63,85.44],[19.08,84.77],[19.16,84.67],[19.02,84.6],[19.02,84.42],[18.79,84.32],[18.81,83.89],[19.16,83.63],[19.01,83.54],[19.08,83.47],[18.95,83.46],[19.0,83.31],[18.86,83.42],[18.62,83.06],[18.38,83.06],[18.36,82.91],[18.45,82.81],[18.24,82.64],[18.55,82.48],[18.42,82.37],[18.32,82.4],[18.2,82.31],[18.14,82.37],[18.0,82.28],[18.07,82.03],[17.82,81.62],[17.81,81.39],[18.27,81.54],[18.35,81.75],[18.57,81.95],[18.66,81.89],[18.72,82.09],[18.92,82.25],[19.13,82.17],[19.42,82.19],[19.51,82.03],[19.79,82.07],[19.91,81.86],[20.04,81.87],[20.11,81.95],[20.01,82.03],[20.0,82.24],[19.84,82.35],[19.91,82.45],[19.87,82.6],[19.78,82.59],[19.84,82.71],[20.0,82.72],[20.06,82.4],[20.43,82.44],[20.56,82.33],[20.89,82.35],[20.83,82.47],[21.15,82.64],[21.18,82.96],[21.11,83.13],[21.38,83.28],[21.35,83.41],[21.5,83.34],[21.62,83.39],[21.63,83.49],[21.68,83.43],[21.79,83.47],[21.85,83.59],[22.05,83.54],[22.21,83.63],[22.37,84.01],[22.53,84.0],[22.34,84.3],[22.48,85.07],[22.29,85.12],[22.08,84.99],[22.0,85.24],[22.16,85.37],[22.05,85.69],[22.11,85.81],[21.99,85.77],[21.97,85.91],[22.31,86.05],[22.48,85.96],[22.53,86.08]]]}]};
+const COORDS = DATA.coords;
+const SCENARIOS = DATA.scenarios;
+const METHODS_DATA = DATA.methods;
+const ROBUST = DATA.robustness;
+const BASE_COST = SCENARIOS[0].total_cost_cr;
+const NARROW = window.matchMedia("(max-width: 640px)");
+const $ = id => document.getElementById(id);
+const units = n => Math.round(n).toLocaleString("en-IN");
+const crore = (n, d = 2) => `₹${n.toFixed(d)} Cr`;
+
+const METHODS = [
+  { id: "milp", label: "Full network" },
+  { id: "cog", label: "Center of gravity" },
+  { id: "ld", label: "Load-distance" },
+  { id: "factor", label: "Factor rating" },
+  { id: "breakeven", label: "Break-even" },
+  { id: "transport", label: "Ship direct" },
+];
+
+let activeMethod = "milp";
+let scenarioIdx = 0;
+let laneFilter = "ALL";
+let cogMode = "customers";
+let ldCityIdx = 0;
+let lpIdx = 0;
+let beVolume = 300000;
+const STAGES = [
+  ["Supplier->Plant", "To plants", "#1d4e89"],
+  ["Plant->DC", "To DCs", "#b45309"],
+  ["DC->Customer", "To customers", "#1b6b52"],
+];
+const stageName = Object.fromEntries(STAGES.map(([k, l]) => [k, l]));
+const stageColor = Object.fromEntries(STAGES.map(([k, , c]) => [k, c]));
+const visibleLayers = new Set(STAGES.map(s => s[0]));
+const factorWeights = Object.fromEntries(METHODS_DATA.factor_rating.criteria.map(c => [c.key, c.default_weight]));
+
+/* ---------- Shared pieces ---------- */
+const MIN_LON = 67.0, MAX_LON = 98.2, MIN_LAT = 5.8, MAX_LAT = 37.8;
+const MAP_W = 740, MAP_H = 740, PAD_L = 42, PAD_R = 18, PAD_T = 20, PAD_B = 28;
+
+function proj(lat, lon) {
+  const x = PAD_L + ((lon - MIN_LON) / (MAX_LON - MIN_LON)) * (MAP_W - PAD_L - PAD_R);
+  const y = (MAP_H - PAD_B) - ((lat - MIN_LAT) / (MAX_LAT - MIN_LAT)) * (MAP_H - PAD_T - PAD_B);
+  return [x, y];
+}
+
+function outlinePath(pts) {
+  return pts.map((p, i) => {
+    const [x, y] = proj(p[0], p[1]);
+    return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ") + " Z";
+}
+
+const HINT = "Hover, tap or tab to a route or marker to read its numbers.";
+let restingNote = HINT;
+
+function setInspector(title, line1, line2) {
+  $("inspector").innerHTML =
+    `<strong>${title}</strong><span class="meta">${line1 || ""}</span>${line2 ? `<span class="meta">${line2}</span>` : ""}`;
+}
+function setNote(msg) { restingNote = msg || HINT; restInspector(); }
+function restInspector() { setInspector("Details", restingNote); }
+
+// Anything on the picture that has numbers carries them itself, so mouse, touch and keyboard all work the same way.
+function tip(title, line1, line2 = "") {
+  return `data-t="${title}" data-a="${line1}" data-b="${line2}" tabindex="0" role="img" aria-label="${title}: ${line1}${line2 ? `. ${line2}` : ""}"`;
+}
+function route(x1, y1, x2, y2, color, width, opacity, tipAttrs, dash = "") {
+  const at = `x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"`;
+  return `<g class="lane" ${tipAttrs}><line class="lane-hit" ${at}/><line class="lane-line" ${at} stroke="${color}" stroke-opacity="${opacity}" stroke-width="${width.toFixed(2)}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/></g>`;
+}
+
+const LABEL_OFFSETS = {
+  "Malappuram": [-10, 4, "end"], "Coimbatore": [11, 4, "start"],
+  "Howrah": [10, -5, "start"], "Kolkata": [10, 9, "start"],
+  "Kochi": [10, 4, "start"], "Mysore": [-8, 3, "end"],
+  "Mumbai": [-10, 4, "end"], "Pune": [9, 7, "start"],
+  "Ahmedabad": [-9, 3, "end"], "Jaipur": [-9, -3, "end"],
+  "Indore": [-9, 3, "end"], "Bhopal": [9, -4, "start"],
+  "Delhi NCR": [9, 2, "start"], "Bengaluru": [11, -9, "start"],
+  "Nagpur": [-8, 3, "end"],
+};
+
+function baseIndiaSvgParts() {
+  const out = [];
+  if (!NARROW.matches) {
+    for (let lon = 70; lon <= 95; lon += 5) {
+      const [x1, y1] = proj(MIN_LAT, lon), [x2, y2] = proj(MAX_LAT, lon);
+      out.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e4eaea" stroke-width="0.8"/>`);
+      out.push(`<text x="${x1}" y="${MAP_H - 10}" text-anchor="middle" fill="#56656c" font-size="10">${lon}°E</text>`);
+    }
+    for (let lat = 10; lat <= 35; lat += 5) {
+      const [x1, y1] = proj(lat, MIN_LON), [x2, y2] = proj(lat, MAX_LON);
+      out.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e4eaea" stroke-width="0.8"/>`);
+      out.push(`<text x="${PAD_L - 8}" y="${y1 + 3}" text-anchor="end" fill="#56656c" font-size="10">${lat}°N</text>`);
+    }
+  }
+  DATA.india_states.forEach(st => {
+    out.push(`<path class="state-poly" d="${st.rings.map(outlinePath).join(" ")}" fill="#f0f4f2" stroke="#9eb0b8" stroke-width="0.7" stroke-linejoin="round"><title>Facility location: India footwear network</title></path>`);
+  });
+  return out;
+}
+
+function cityLabelSvg(city, weight) {
+  const [x, y] = proj(...COORDS[city]);
+  const [dx, dy, anchor] = LABEL_OFFSETS[city] || [9, 3, "start"];
+  const k = NARROW.matches ? 1.5 : 1.1;
+  return `<text x="${(x + dx * (k > 1.2 ? 1.25 : 1)).toFixed(1)}" y="${(y + dy * (k > 1.2 ? 1.5 : 1)).toFixed(1)}" text-anchor="${anchor}" fill="#162126" font-size="${10 * k}" font-weight="${weight}" paint-order="stroke" stroke="#fafbfb" stroke-width="2.8" stroke-linejoin="round" pointer-events="none">${city}</text>`;
+}
+
+// On a phone the map is cropped to the part that has sites, so names stay readable.
+function drawMap(parts, label) {
+  const [x0, y0] = proj(30.6, 67.6), [x1, y1] = proj(7.4, 92.6);
+  const box = NARROW.matches ? `${x0} ${y0} ${x1 - x0} ${y1 - y0}` : `0 0 ${MAP_W} ${MAP_H}`;
+  $("visualWrap").innerHTML = `<svg viewBox="${box}" role="group" aria-label="${label}">${parts.join("")}</svg>`;
+}
+
+function labeller(out) {
+  const drawn = new Set();
+  return (city, weight = 500) => { if (!drawn.has(city)) { drawn.add(city); out.push(cityLabelSvg(city, weight)); } };
+}
+const square = (x, y, color, attrs = "", r = 6.5) => `<rect ${attrs} class="mark" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" fill="${color}" stroke="#fafbfb" stroke-width="1.4"/>`;
+const dot = (x, y, r, color, attrs = "") => `<circle ${attrs} class="mark" cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="#fafbfb" stroke-width="1.1"/>`;
+const bar = (pct, cls = "") => `<span class="util-track"><span class="util-fill ${cls}" style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%"></span></span>`;
+const legend = items => { $("mapLegend").innerHTML = items.map(([cls, color, text]) => `<span class="leg-item"><i class="${cls}" style="${cls.startsWith("leg-tri") ? "" : `background:${color}`}"></i>${text}</span>`).join(""); };
+
+function subTabs(items, active, onPick) {
+  $("subBar").innerHTML = items.map(([key, label]) =>
+    `<button type="button" class="sub-tab ${key === active ? "active" : ""}" aria-pressed="${key === active}" data-f="sub-${key}">${label}</button>`).join("");
+  $("subBar").querySelectorAll("button").forEach((b, i) => { b.onclick = () => redraw(() => { onPick(items[i][0]); renderWorking(); }); });
+}
+function subNote(text) { $("subBar").innerHTML = `<span class="sub-note">${text}</span>`; }
+
+// Rows that load something onto the picture work with a click, Enter or Space.
+function wireRows(id, onPick) {
+  $(id).querySelectorAll("tr.click-row").forEach(tr => {
+    const go = () => redraw(() => { onPick(Number(tr.dataset.i)); renderWorking(); });
+    tr.onclick = go;
+    tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+  });
+}
+const rowAttrs = (id, i, active) => `class="click-row ${active ? "active" : ""}" tabindex="0" aria-selected="${active}" data-i="${i}" data-f="${id}-${i}"`;
+
+function redraw(change) {
+  const key = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
+  change();
+  if (key) { const el = document.querySelector(`[data-f="${key}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+
+function checksTable() {
+  return `<div class="section-head"><h2>Checked against hand-worked examples</h2></div>
+    <table><thead><tr><th>Method</th><th class="num">Answer both ways</th></tr></thead>
+    <tbody>${DATA.worked_examples.map(e => `<tr><td>${e.method}</td><td class="num">${e.result}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function renderMethodBar() {
+  const box = $("methodBar");
+  box.innerHTML = METHODS.map(m =>
+    `<button type="button" class="method-btn ${m.id === activeMethod ? "active" : ""}" aria-pressed="${m.id === activeMethod}" data-f="m-${m.id}" data-m="${m.id}">${m.label}</button>`).join("");
+  box.querySelectorAll("button").forEach(b => { b.onclick = () => redraw(() => { activeMethod = b.dataset.m; render(); }); });
+}
+
+/* ---------- 1. Full network ---------- */
+function renderMILP() {
+  const s = SCENARIOS[scenarioIdx];
+  subTabs(SCENARIOS.map((sc, i) => [i, sc.name]), scenarioIdx, i => { scenarioIdx = i; renderMILP(); });
+  $("mapCaption").textContent = `Cheapest network: ${s.name}`;
+  $("layerToggles").innerHTML = STAGES.map(([k, lbl, col]) =>
+    `<button type="button" class="layer-btn ${visibleLayers.has(k) ? "on" : ""}" aria-pressed="${visibleLayers.has(k)}" data-f="l-${k}" data-l="${k}"><span class="swatch" style="background:${col}"></span>${lbl}</button>`).join("");
+  $("layerToggles").querySelectorAll("button").forEach(b => {
+    b.onclick = () => redraw(() => {
+      const l = b.dataset.l;
+      if (visibleLayers.has(l)) visibleLayers.delete(l); else visibleLayers.add(l);
+      renderMILP();
+    });
+  });
+
+  const out = baseIndiaSvgParts(), label = labeller(out), later = [];
+  s.flows.filter(f => visibleLayers.has(f.echelon) && f.from !== f.to).forEach(f => {
+    const [x1, y1] = proj(...COORDS[f.from]), [x2, y2] = proj(...COORDS[f.to]);
+    out.push(route(x1, y1, x2, y2, stageColor[f.echelon], Math.max(1.2, Math.min(5.2, 0.9 + f.qty / 68000)), 0.7,
+      tip(`${f.from} to ${f.to}`, `${units(f.qty)} units over about ${units(f.km)} km`, `₹${(f.cost / 1e5).toFixed(2)} lakh a year with handling`)));
+  });
+  DATA.suppliers.forEach(c => {
+    const [x, y] = proj(...COORDS[c]);
+    const sent = s.flows.filter(f => f.echelon === "Supplier->Plant" && f.from === c).reduce((a, f) => a + f.qty, 0);
+    out.push(dot(x, y, 4.8, "#1d4e89", tip(`${c} supplier`, sent ? `Sends ${units(sent)} units of material` : "Not used in this scenario")));
+    if (!NARROW.matches) later.push([c, 500]);
+  });
+  DATA.plants.forEach(c => {
+    const [x, y] = proj(...COORDS[c]), open = s.open_plants.includes(c);
+    out.push(square(x, y, open ? "#b45309" : "#9aa8b0", tip(`${c} plant`, open ? `Open, ${s.plant_utilization[c].toFixed(1)}% full` : "Closed")));
+    later.push([c, 700]);
+  });
+  DATA.dcs.forEach(c => {
+    const [px, y] = proj(...COORDS[c]), open = s.open_dcs.includes(c);
+    const x = px + (DATA.plants.includes(c) ? 15 : 0);
+    out.push(`<polygon class="mark" ${tip(`${c} DC`, open ? `Open, ${s.dc_utilization[c].toFixed(1)}% full` : "Closed")} points="${x},${y - 8} ${x - 7},${y + 6} ${x + 7},${y + 6}" fill="${open ? "#1b6b52" : "#9aa8b0"}" stroke="#fafbfb" stroke-width="1.2"/>`);
+    if (open || !NARROW.matches) later.push([c, open ? 600 : 400]);
+  });
+  DATA.customers.forEach(c => {
+    const [x, y] = proj(...COORDS[c]);
+    const inbound = s.flows.filter(f => f.echelon === "DC->Customer" && f.to === c);
+    out.push(dot(x, y, 3.8, "#9f2a3b", tip(`${c} customers`, `${units(inbound.reduce((a, f) => a + f.qty, 0))} pairs a year`, `Served by ${inbound.map(f => f.from).join(" and ")}`)));
+    later.push([c, 500]);
+  });
+  later.forEach(([c, w]) => label(c, w));
+  drawMap(out, "Map of India showing the network");
+  legend([["leg-dot", "var(--cobalt)", "Supplier"], ["leg-sq", "var(--signal)", "Open plant"], ["leg-tri", "", "Open DC"], ["leg-tri closed", "", "Closed site"], ["leg-dot", "var(--crimson)", "Customers"]]);
+  setNote();
+
+  const delta = s.total_cost_cr - BASE_COST;
+  const same = Math.abs(delta) < 0.005;
+  const comps = [
+    ["Plant fixed cost", s.fixed_plant_cost_cr, "#8f4308"],
+    ["DC fixed cost", s.fixed_dc_cost_cr, "#d9822b"],
+    ["Material and handling", s.handling_cost_cr, "#8b979d"],
+    ["Freight to plants", s.inbound_freight_cr, "#1d4e89"],
+    ["Freight to DCs", s.transfer_freight_cr, "#5278a8"],
+    ["Freight to customers", s.delivery_freight_cr, "#1b6b52"],
+  ];
+  const sites = [
+    ...DATA.plants.map(c => ({ c, r: "Plant", open: s.open_plants.includes(c), u: s.plant_utilization[c] || 0 })),
+    ...DATA.dcs.map(c => ({ c, r: "DC", open: s.open_dcs.includes(c), u: s.dc_utilization[c] || 0 })),
+  ].sort((a, b) => (b.open - a.open) || (b.u - a.u));
+
+  $("rightLedger").innerHTML = `
+    <div class="primary-stat">
+      <div class="stat-label">${s.name}: cost per year</div>
+      <div class="stat-figure">${crore(s.total_cost_cr)}</div>
+      <div class="delta-tag ${same ? "" : delta > 0 ? "up" : "down"}">${scenarioIdx === 0 ? "This is the baseline" : `${crore(Math.abs(delta))} (${(100 * Math.abs(delta) / BASE_COST).toFixed(1)}%) ${delta > 0 ? "more" : "less"} than the baseline`}</div>
+      ${s.committed_plant_cost_cr ? `<p class="small">Includes ${crore(s.committed_plant_cost_cr)} of fixed cost still paid for the lost plant. Assumes the spare plant is ready to run.</p>` : ""}
+      <div class="stat-row">
+        <div class="mini-stat"><div class="k">Open plants</div><div class="v">${s.open_plants.length} of ${DATA.plants.length}</div></div>
+        <div class="mini-stat"><div class="k">Open DCs</div><div class="v">${s.open_dcs.length} of ${DATA.dcs.length}</div></div>
+        <div class="mini-stat"><div class="k">Average delivery</div><div class="v">${units(s.avg_delivery_km)} km</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-head"><h2>Where the money goes</h2><span>${(s.total_demand / 1e5).toFixed(2)} lakh pairs a year</span></div>
+      <div class="comp-bar">${comps.map(([n, v, col]) => `<div class="comp-seg" style="width:${(100 * v / s.total_cost_cr).toFixed(2)}%;background:${col}" title="${n}: ${crore(v)}"></div>`).join("")}</div>
+      <div class="comp-list">${comps.map(([n, v, col]) => `<span class="comp-name"><i class="comp-box" style="background:${col}"></i>${n}</span><span class="comp-pct">${(100 * v / s.total_cost_cr).toFixed(1)}%</span><span class="comp-val">${crore(v)}</span>`).join("")}</div>
+    </div>
+    <div>
+      <div class="section-head"><h2>How full each site is</h2></div>
+      <table><thead><tr><th>Site</th><th>Type</th><th class="num">Capacity used</th></tr></thead>
+      <tbody>${sites.map(r => `<tr class="${r.open ? "" : "state-closed"}"><td>${r.c}</td><td>${r.r}</td><td class="num">${r.open ? `${r.u.toFixed(1)}%${bar(r.u, r.r === "Plant" ? "plant" : "win")}` : "Closed"}</td></tr>`).join("")}</tbody></table>
+    </div>`;
+
+  const lanes = s.flows.filter(f => laneFilter === "ALL" || f.echelon === laneFilter).sort((a, b) => b.cost - a.cost).slice(0, 8);
+  const votes = [...DATA.plants.map(c => [`${c} plant`, ROBUST.plants[c], "plant"]).sort((a, b) => b[1] - a[1]), ...Object.entries(ROBUST.dcs).map(([c, n]) => [`${c} DC`, n, "win"])];
+  $("lowerBand").innerHTML = `
+    <div>
+      <div class="section-head"><h2>Compare scenarios</h2><span>Pick a row to map it</span></div>
+      <table><thead><tr><th>Scenario</th><th class="num">₹ crore</th><th class="num">Change</th><th class="num">Plants</th><th class="num">DCs</th></tr></thead>
+      <tbody id="scenTbl">${SCENARIOS.map((sc, i) => {
+        const d = sc.total_cost_cr - BASE_COST;
+        return `<tr ${rowAttrs("scen", i, i === scenarioIdx)}><td>${sc.name}</td><td class="num">${sc.total_cost_cr.toFixed(2)}</td><td class="num">${i === 0 ? "" : `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(2)}`}</td><td class="num">${sc.open_plants.length}</td><td class="num">${sc.open_dcs.length}</td></tr>`;
+      }).join("")}</tbody></table>
+      <div class="section-head spaced">
+        <h2>Most expensive routes</h2>
+        <div class="lane-filters" id="laneFltrs">${[["ALL", "All"], ...STAGES].map(([k, l]) => `<button type="button" class="mini-filter ${laneFilter === k ? "active" : ""}" aria-pressed="${laneFilter === k}" data-f="f-${k}" data-k="${k}">${l}</button>`).join("")}</div>
+      </div>
+      <table><thead><tr><th>Route</th><th class="num">Units</th><th class="num">Km</th><th class="num">₹ lakh</th></tr></thead>
+      <tbody>${lanes.map(f => `<tr><td>${f.from} to ${f.to}</td><td class="num">${units(f.qty)}</td><td class="num">${units(f.km)}</td><td class="num">${(f.cost / 1e5).toFixed(2)}</td></tr>`).join("")}</tbody></table>
+    </div>
+    <div>
+      <div class="section-head"><h2>What if the assumptions are wrong?</h2></div>
+      <p class="small">The baseline was solved ${ROBUST.runs} times with every capacity, fixed cost, city demand and freight rate moved at random by up to ${ROBUST.spread_pct}%. This is how often each site was opened. The exact baseline set won only ${ROBUST.same_sites_as_baseline} times.</p>
+      <table><thead><tr><th>Site</th><th class="num">Share of runs</th></tr></thead>
+      <tbody>${votes.map(([n, v, cls]) => `<tr><td>${n}</td><td class="num">${Math.floor(100 * v / ROBUST.solved + 0.5)}%${bar(100 * v / ROBUST.solved, cls)}</td></tr>`).join("")}</tbody></table>
+    </div>`;
+  wireRows("scenTbl", i => { scenarioIdx = i; renderMILP(); });
+  $("laneFltrs").querySelectorAll("button").forEach(b => { b.onclick = () => redraw(() => { laneFilter = b.dataset.k; renderMILP(); }); });
+}
+
+/* ---------- 2. Center of gravity ---------- */
+function renderCoG() {
+  subTabs([["customers", "Customers"], ["suppliers", "Suppliers"], ["combined", "Both, equal weight"]], cogMode, k => { cogMode = k; renderCoG(); });
+  const c = METHODS_DATA.center_of_gravity[cogMode];
+  const total = c.nodes.reduce((a, n) => a + n.weight, 0);
+  $("mapCaption").textContent = c.label;
+  $("layerToggles").innerHTML = "";
+  const out = baseIndiaSvgParts(), label = labeller(out);
+  const [gx, gy] = proj(c.lat, c.lon);
+  c.nodes.forEach(n => {
+    const [x, y] = proj(n.lat, n.lon);
+    out.push(`<line x1="${x}" y1="${y}" x2="${gx}" y2="${gy}" stroke="#1d4e89" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4 3"/>`);
+  });
+  c.nodes.forEach(n => {
+    const [x, y] = proj(n.lat, n.lon);
+    out.push(dot(x, y, 3.5 + 14 * Math.sqrt(n.weight / total) * 0.6, "#9f2a3b", tip(n.city, `${(100 * n.weight / total).toFixed(1)}% of the weight`)));
+  });
+  c.nodes.forEach(n => label(n.city));
+  out.push(`<circle cx="${gx}" cy="${gy}" r="10" fill="none" stroke="#1b6b52" stroke-width="2.2"/>`);
+  out.push(dot(gx, gy, 4.5, "#1b6b52", tip("Center of gravity", `${c.lat.toFixed(2)}°N, ${c.lon.toFixed(2)}°E`)));
+  drawMap(out, "Map of India showing the weighted center");
+  legend([["leg-dot", "var(--pine)", "Weighted center"], ["leg-dot", "var(--crimson)", "City, larger means more weight"]]);
+  setNote("This is a starting point only. It ignores roads, land cost and capacity.");
+  $("rightLedger").innerHTML = `
+    <div class="primary-stat">
+      <div class="stat-label">${c.label}</div>
+      <div class="stat-figure">${c.lat.toFixed(2)}°N, ${c.lon.toFixed(2)}°E</div>
+    </div>
+    <div>
+      <div class="section-head"><h2>City weights</h2><span>Largest first</span></div>
+      <table><thead><tr><th>City</th><th class="num">Share</th></tr></thead>
+      <tbody>${[...c.nodes].sort((a, b) => b.weight - a.weight).slice(0, 12).map(n => `<tr><td>${n.city}</td><td class="num">${(100 * n.weight / total).toFixed(1)}%${bar(100 * n.weight / total * 4)}</td></tr>`).join("")}</tbody></table>
+    </div>`;
+  $("lowerBand").innerHTML = `
+    <div><div class="section-head"><h2>How it works</h2></div>
+      <p class="body">Average the latitudes and longitudes, counting each city by its weight. Raw material and finished pairs are different units, so the combined view gives customers and suppliers half the weight each.</p></div>
+    <div>${checksTable()}</div>`;
+}
+
+/* ---------- 3. Load-distance ---------- */
+function renderLoadDistance() {
+  const cands = METHODS_DATA.load_distance, sel = cands[ldCityIdx];
+  subNote("Demand × distance from one warehouse to every customer. Lower is better.");
+  $("mapCaption").textContent = `If ${sel.city} served everyone`;
+  $("layerToggles").innerHTML = "";
+  const out = baseIndiaSvgParts(), label = labeller(out);
+  const [sx, sy] = proj(...COORDS[sel.city]);
+  sel.spokes.forEach(sp => {
+    const [x, y] = proj(...COORDS[sp.to]);
+    if (sp.to !== sel.city) out.push(route(sx, sy, x, y, "#1b6b52", Math.max(1.1, Math.min(4.2, sp.demand / 35000)), 0.6, tip(`${sel.city} to ${sp.to}`, `${units(sp.demand)} pairs over about ${units(sp.km)} km`)));
+  });
+  sel.spokes.forEach(sp => { const [x, y] = proj(...COORDS[sp.to]); out.push(dot(x, y, 4, "#9f2a3b", tip(`${sp.to} customers`, `${units(sp.demand)} pairs a year`))); });
+  out.push(square(sx, sy, "#1b6b52", tip(sel.city, `${units(sel.avg_weighted_km)} km average delivery`), 7.5));
+  label(sel.city, 700);
+  sel.spokes.forEach(sp => label(sp.to));
+  drawMap(out, `Map of India showing deliveries from ${sel.city}`);
+  legend([["leg-sq", "var(--pine)", "Chosen DC site"], ["leg-dot", "var(--crimson)", "Customers"]]);
+  setNote();
+  const worst = cands[cands.length - 1].total_ld_million;
+  $("rightLedger").innerHTML = `
+    <div class="primary-stat">
+      <div class="stat-label">${sel.city}: average delivery, weighted by demand</div>
+      <div class="stat-figure">${units(sel.avg_weighted_km)} km</div>
+      <div class="delta-tag ${ldCityIdx === 0 ? "down" : ""}">${ldCityIdx === 0 ? "Best single site" : `Number ${ldCityIdx + 1} of ${cands.length}. ${cands[0].city} is best.`}</div>
+    </div>
+    <div>
+      <div class="section-head"><h2>All ${cands.length} sites</h2><span>Pick a row to map it</span></div>
+      <table><thead><tr><th>City</th><th class="num">Million pair-km</th><th class="num">Average km</th></tr></thead>
+      <tbody id="ldTbl">${cands.map((c, i) => `<tr ${rowAttrs("ld", i, i === ldCityIdx)}><td>${c.city}</td><td class="num">${c.total_ld_million.toFixed(1)}${bar(100 * c.total_ld_million / worst, i === 0 ? "win" : "")}</td><td class="num">${units(c.avg_weighted_km)}</td></tr>`).join("")}</tbody></table>
+    </div>`;
+  wireRows("ldTbl", i => { ldCityIdx = i; renderLoadDistance(); });
+  $("lowerBand").innerHTML = `
+    <div><div class="section-head"><h2>Biggest loads from ${sel.city}</h2></div>
+      <table><thead><tr><th>Customers</th><th class="num">Pairs</th><th class="num">Km</th><th class="num">Million pair-km</th></tr></thead>
+      <tbody>${[...sel.spokes].sort((a, b) => b.ld - a.ld).slice(0, 8).map(sp => `<tr><td>${sp.to}</td><td class="num">${units(sp.demand)}</td><td class="num">${units(sp.km)}</td><td class="num">${(sp.ld / 1e6).toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
+    <div>${checksTable()}</div>`;
+}
+
+/* ---------- 4. Factor rating ---------- */
+function renderFactorRating() {
+  const fr = METHODS_DATA.factor_rating;
+  subNote("Decide what matters, and the sites are ranked again.");
+  $("layerToggles").innerHTML = "";
+  legend([["leg-dot", "var(--pine)", "Best site"], ["leg-dot", "var(--cobalt)", "Other site, larger means a better score"]]);
+  $("rightLedger").innerHTML = `
+    <div class="primary-stat" id="factorTop"></div>
+    <div>
+      <div class="section-head"><h2>What matters</h2><button type="button" class="text-btn" id="factorReset">Reset weights</button></div>
+      ${fr.criteria.map(c => `<div class="slider-row"><label for="w-${c.key}">${c.label}</label><input type="range" id="w-${c.key}" min="0" max="100" step="5" value="${Math.round(factorWeights[c.key] * 100)}" data-k="${c.key}"/><output class="slider-val" for="w-${c.key}" id="p-${c.key}"></output></div>`).join("")}
+    </div>
+    <div>
+      <div class="section-head"><h2>Ranking</h2><span>Out of 100</span></div>
+      <table><thead><tr><th>City</th><th class="num">Score</th></tr></thead><tbody id="factorRank"></tbody></table>
+    </div>`;
+  $("lowerBand").innerHTML = `
+    <div><div class="section-head"><h2>Score on each point</h2></div>
+      <p class="small">For each point the best site scores 100 and the worst 40. The scale is a choice, so small gaps between sites mean little.</p>
+      <table><thead><tr><th>City</th>${fr.criteria.map(c => `<th class="num">${c.label}</th>`).join("")}</tr></thead><tbody id="factorRaw"></tbody></table></div>
+    <div>${checksTable()}</div>`;
+  $("rightLedger").querySelectorAll('input[type="range"]').forEach(inp => {
+    inp.oninput = () => { factorWeights[inp.dataset.k] = Number(inp.value) / 100; updateFactorRating(); };
+  });
+  $("factorReset").onclick = () => redraw(() => { fr.criteria.forEach(c => { factorWeights[c.key] = c.default_weight; }); renderFactorRating(); });
+  updateFactorRating();
+}
+
+function updateFactorRating() {
+  const fr = METHODS_DATA.factor_rating;
+  const sum = fr.criteria.reduce((a, c) => a + factorWeights[c.key], 0);
+  fr.criteria.forEach(c => {
+    const pct = sum ? Math.round(100 * factorWeights[c.key] / sum) : 0;
+    $(`p-${c.key}`).textContent = `${pct}%`;
+    $(`w-${c.key}`).setAttribute("aria-valuetext", `${pct}% of the total`);
+  });
+  const ranked = fr.sites.map(st => ({
+    city: st.city, raw: st.scores,
+    score: sum ? fr.criteria.reduce((a, c) => a + factorWeights[c.key] * st.scores[c.key], 0) / sum : null,
+  }));
+  if (sum) ranked.sort((a, b) => b.score - a.score);
+  $("mapCaption").textContent = sum ? `Best site: ${ranked[0].city}` : "No weights set";
+  $("factorTop").innerHTML = sum
+    ? `<div class="stat-label">Best site with these weights</div><div class="stat-figure">${ranked[0].city}</div><div class="delta-tag down">${ranked[0].score.toFixed(1)} out of 100, ${(ranked[0].score - ranked[1].score).toFixed(1)} ahead of ${ranked[1].city}</div>`
+    : `<div class="stat-label">Every weight is zero</div><div class="stat-figure">No ranking yet</div><div class="delta-tag">Move at least one slider to rank the sites.</div>`;
+  $("factorRank").innerHTML = ranked.map((r, i) => `<tr class="${sum && i === 0 ? "state-open" : ""}"><td>${r.city}</td><td class="num">${sum ? `${r.score.toFixed(1)}${bar(r.score, i === 0 ? "win" : "")}` : "–"}</td></tr>`).join("");
+  $("factorRaw").innerHTML = ranked.map(r => `<tr><td>${r.city}</td>${fr.criteria.map(c => `<td class="num">${r.raw[c.key].toFixed(0)}</td>`).join("")}</tr>`).join("");
+  const out = baseIndiaSvgParts(), label = labeller(out);
+  ranked.forEach((r, i) => {
+    const [x, y] = proj(...COORDS[r.city]), win = sum && i === 0;
+    out.push(dot(x, y, win ? 10 : sum ? 3 + r.score / 18 : 5, win ? "#1b6b52" : "#1d4e89", tip(r.city, sum ? `${r.score.toFixed(1)} out of 100` : "No score yet")));
+  });
+  ranked.forEach((r, i) => label(r.city, sum && i === 0 ? 700 : 500));
+  drawMap(out, "Map of India showing scores for each site");
+  setNote();
+  renderWorking();
+}
+
+/* ---------- 5. Break-even ---------- */
+const PLANT_COLORS = { "Coimbatore": "#1d4e89", "Bengaluru": "#b45309", "Kochi": "#1b6b52" };
+const plantCost = (o, q) => o.fixed_cost_cr + o.var_cost * q / 1e7;
+
+function renderBreakEven() {
+  const be = METHODS_DATA.breakeven, most = Math.max(...be.options.map(o => o.capacity));
+  subNote("One plant shipping straight to every customer: fixed cost plus average delivery cost.");
+  $("layerToggles").innerHTML = "";
+  $("mapCaption").textContent = "Yearly cost against pairs made";
+  legend(be.options.map(o => ["leg-sq", PLANT_COLORS[o.city], `${o.city}: ₹${o.fixed_cost_cr.toFixed(2)} Cr fixed, ₹${o.var_cost.toFixed(0)} a pair, up to ${(o.capacity / 1e5).toFixed(1)} lakh`]));
+  $("rightLedger").innerHTML = `
+    <div class="primary-stat" id="beTop"></div>
+    <div>
+      <div class="section-head"><h2><label for="beSlider">Pairs made per year</label></h2><output id="beOut" for="beSlider"></output></div>
+      <input type="range" class="wide" id="beSlider" min="0" max="${most}" step="10000" value="${beVolume}"/>
+      <p class="small">Stops at ${(most / 1e5).toFixed(0)} lakh, the most any one plant can make. Total demand is ${(SCENARIOS[0].total_demand / 1e5).toFixed(2)} lakh, so no single plant is enough.</p>
+    </div>
+    <div>
+      <div class="section-head"><h2>Cost at this volume</h2></div>
+      <table><thead><tr><th>Plant</th><th class="num">₹ crore</th></tr></thead><tbody id="beRows"></tbody></table>
+    </div>`;
+  $("lowerBand").innerHTML = `
+    <div><div class="section-head"><h2>Where the lines cross</h2></div>
+      <table><thead><tr><th>Plants</th><th class="num">Same cost at</th></tr></thead>
+      <tbody>${be.crossovers.length ? be.crossovers.map(x => `<tr><td>${x.a} and ${x.b}</td><td class="num">${units(x.q)} pairs</td></tr>`).join("") : `<tr><td colspan="2">The lines never cross.</td></tr>`}</tbody></table></div>
+    <div>${checksTable()}</div>`;
+  $("beSlider").oninput = e => { beVolume = Number(e.target.value); updateBreakEven(); };
+  setNote("Lines stop where a plant is full.");
+  updateBreakEven();
+}
+
+function updateBreakEven() {
+  const opts = METHODS_DATA.breakeven.options, k = NARROW.matches ? 1.9 : 1.1;
+  const maxQ = 500000, W = 740, H = NARROW.matches ? 620 : 430, PL = 34 * k + 14, PR = 20, PT = 20, PB = 40 * k;
+  const maxC = Math.max(...opts.map(o => plantCost(o, o.capacity))) * 1.05;
+  const sx = q => PL + (q / maxQ) * (W - PL - PR), sy = c => (H - PB) - (c / maxC) * (H - PT - PB);
+  const parts = [], fs = 11 * k;
+  for (let q = 0; q <= maxQ; q += 100000) parts.push(`<line x1="${sx(q)}" y1="${PT}" x2="${sx(q)}" y2="${H - PB}" stroke="#e4eaea"/><text x="${sx(q)}" y="${H - PB + 15 * k}" text-anchor="middle" font-size="${fs}" fill="#56656c">${q / 1e5}</text>`);
+  for (let c = 0; c <= maxC; c += 2) parts.push(`<line x1="${PL}" y1="${sy(c)}" x2="${W - PR}" y2="${sy(c)}" stroke="#e4eaea"/><text x="${PL - 8}" y="${sy(c) + 4}" text-anchor="end" font-size="${fs}" fill="#56656c">${c}</text>`);
+  parts.push(`<text x="${(PL + W - PR) / 2}" y="${H - 6}" text-anchor="middle" font-size="${fs}" fill="#162126">Lakh pairs a year (cost in ₹ crore)</text>`);
+  opts.forEach(o => parts.push(`<line x1="${sx(0)}" y1="${sy(plantCost(o, 0))}" x2="${sx(o.capacity)}" y2="${sy(plantCost(o, o.capacity))}" stroke="${PLANT_COLORS[o.city]}" stroke-width="${2.2 * k}"/>${dot(sx(o.capacity), sy(plantCost(o, o.capacity)), 4 * k, PLANT_COLORS[o.city], tip(`${o.city} when full`, `${units(o.capacity)} pairs`, crore(plantCost(o, o.capacity))))}`));
+  const able = opts.filter(o => o.capacity >= beVolume).map(o => ({ city: o.city, c: plantCost(o, beVolume) })).sort((a, b) => a.c - b.c);
+  parts.push(`<line x1="${sx(beVolume)}" y1="${PT}" x2="${sx(beVolume)}" y2="${H - PB}" stroke="#9f2a3b" stroke-width="1.6" stroke-dasharray="4 3"/>`);
+  able.forEach(e => parts.push(`<circle cx="${sx(beVolume)}" cy="${sy(e.c)}" r="${3.6 * k}" fill="${PLANT_COLORS[e.city]}" stroke="#fafbfb" stroke-width="1.4"/>`));
+  $("visualWrap").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Cost of each plant against volume">${parts.join("")}</svg>`;
+  const volume = `${(beVolume / 1e5).toFixed(1)} lakh pairs`;
+  $("beOut").textContent = volume;
+  $("beSlider").setAttribute("aria-valuetext", volume);
+  $("beTop").innerHTML = `<div class="stat-label">Cheapest plant at ${volume}</div><div class="stat-figure">${able[0].city}</div><div class="delta-tag down">${crore(able[0].c)} a year</div>`;
+  $("beRows").innerHTML = [...able.map((e, i) => `<tr class="${i === 0 ? "state-open" : ""}"><td>${e.city}</td><td class="num">${e.c.toFixed(2)}</td></tr>`),
+    ...opts.filter(o => o.capacity < beVolume).map(o => `<tr class="state-closed"><td>${o.city}</td><td class="num">Too big for this plant</td></tr>`)].join("");
+  renderWorking();
+}
+
+/* ---------- 6. Ship direct ---------- */
+function renderTransportLP() {
+  const lps = METHODS_DATA.transportation_lp, sel = lps[lpIdx], d = DATA.direct_vs_network;
+  subTabs(lps.map((lp, i) => [i, lp.name]), lpIdx, i => { lpIdx = i; renderTransportLP(); });
+  $("mapCaption").textContent = `No warehouses: ${sel.name}`;
+  $("layerToggles").innerHTML = "";
+  const out = baseIndiaSvgParts(), label = labeller(out);
+  sel.flows.forEach(f => {
+    const [x1, y1] = proj(...COORDS[f.from]), [x2, y2] = proj(...COORDS[f.to]);
+    if (f.from !== f.to) out.push(route(x1, y1, x2, y2, PLANT_COLORS[f.from], Math.max(1.2, Math.min(4.8, 0.9 + f.qty / 55000)), 0.7, tip(`${f.from} to ${f.to}`, `${units(f.qty)} pairs over about ${units(f.km)} km`, `₹${(f.cost / 1e5).toFixed(2)} lakh a year`)));
+  });
+  DATA.plants.forEach(p => {
+    const [x, y] = proj(...COORDS[p]), open = sel.plants.includes(p);
+    const made = sel.flows.filter(f => f.from === p).reduce((a, f) => a + f.qty, 0);
+    out.push(square(x, y, open ? PLANT_COLORS[p] : "#9aa8b0", tip(`${p} plant`, open ? `Makes ${units(made)} pairs` : "Closed")));
+  });
+  DATA.customers.forEach(c => {
+    const [x, y] = proj(...COORDS[c]), got = sel.flows.filter(f => f.to === c);
+    out.push(dot(x, y, 3.8, "#9f2a3b", tip(`${c} customers`, `${units(got.reduce((a, f) => a + f.qty, 0))} pairs a year`, `From ${got.map(f => f.from).join(" and ")}`)));
+  });
+  DATA.plants.forEach(p => label(p, 700));
+  DATA.customers.forEach(c => label(c));
+  drawMap(out, "Map of India showing direct shipping from plants");
+  legend([...DATA.plants.map(p => ["leg-sq", PLANT_COLORS[p], `From ${p}`]), ["leg-dot", "var(--crimson)", "Customers"]]);
+  setNote();
+  const best = Math.min(...lps.map(l => l.total_cost_cr));
+  $("rightLedger").innerHTML = `
+    <div class="primary-stat">
+      <div class="stat-label">${sel.name}: cost per year, no warehouses</div>
+      <div class="stat-figure">${crore(sel.total_cost_cr)}</div>
+      <div class="delta-tag">${sel.total_cost_cr === best ? "Cheapest way to ship direct" : `${crore(sel.total_cost_cr - best)} more than the cheapest direct option`}</div>
+    </div>
+    <div>
+      <div class="section-head"><h2>Are the warehouses worth it?</h2></div>
+      <p class="body">${d.direct_cr < d.network_cr ? "Not on cost alone." : "Yes."} Shipping direct costs ${crore(d.direct_cr)} and the warehouse network ${crore(d.network_cr)}. Both use the same ₹${d.assumed_rate.toFixed(3)} per pair-km for delivery. If small orders sent straight from a plant cost more than ₹${d.rate_where_warehouses_win.toFixed(3)}, the warehouses win. They also deliver from about ${units(d.network_avg_km)} km away instead of ${units(d.direct_avg_km)} km.</p>
+    </div>
+    <div>
+      <div class="section-head"><h2>Which plants to open</h2><span>₹ crore</span></div>
+      <table><thead><tr><th>Plants</th><th class="num">Material in</th><th class="num">Delivery</th><th class="num">Fixed</th><th class="num">Total</th></tr></thead>
+      <tbody id="lpTbl">${lps.map((lp, i) => `<tr ${rowAttrs("lp", i, i === lpIdx)}><td>${lp.name}</td><td class="num">${lp.inbound_cost_cr.toFixed(2)}</td><td class="num">${lp.shipping_cost_cr.toFixed(2)}</td><td class="num">${lp.fixed_cost_cr.toFixed(2)}</td><td class="num">${lp.total_cost_cr.toFixed(2)}</td></tr>`).join("")}</tbody></table>
+    </div>`;
+  wireRows("lpTbl", i => { lpIdx = i; renderTransportLP(); });
+  $("lowerBand").innerHTML = `
+    <div><div class="section-head"><h2>Most expensive routes</h2></div>
+      <table><thead><tr><th>Route</th><th class="num">Pairs</th><th class="num">Km</th><th class="num">₹ lakh</th></tr></thead>
+      <tbody>${[...sel.flows].sort((a, b) => b.cost - a.cost).slice(0, 8).map(f => `<tr><td>${f.from} to ${f.to}</td><td class="num">${units(f.qty)}</td><td class="num">${units(f.km)}</td><td class="num">${(f.cost / 1e5).toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
+    <div>${checksTable()}</div>`;
+}
+
+const VIEWS = { milp: renderMILP, cog: renderCoG, ld: renderLoadDistance, factor: renderFactorRating, breakeven: renderBreakEven, transport: renderTransportLP };
+
+function renderWorking() {
+  const el = $("workingBody");
+  if (!el) return;
+
+  if (activeMethod === "milp") {
+    const s = SCENARIOS[scenarioIdx];
+    const sumSup = s.flows.filter(f => f.echelon === "Supplier->Plant").reduce((a, f) => a + f.qty, 0);
+    const sumPd = s.flows.filter(f => f.echelon === "Plant->DC").reduce((a, f) => a + f.qty, 0);
+    const sumDc = s.flows.filter(f => f.echelon === "DC->Customer").reduce((a, f) => a + f.qty, 0);
+    const committed = s.committed_plant_cost_cr || 0;
+    const totalCheck = s.fixed_plant_cost_cr + committed + s.fixed_dc_cost_cr + s.handling_cost_cr + s.inbound_freight_cr + s.transfer_freight_cr + s.delivery_freight_cr;
+    el.innerHTML = `
+      <div class="eq-box">Objective (3-Echelon Fixed-Charge MILP, solved with HiGHS):
+Minimize Z = Σ FCp·Xⱼ + Σ FCd·Yₖ + Σ c_sp·Qspᵢⱼ + Σ c_pd·Qpdⱼₖ + Σ c_dc·Qdcₖₗ
+
+Numerical sum for "${s.name}":
+  Plant fixed (open)      : ₹${s.fixed_plant_cost_cr.toFixed(2)} Cr${committed ? `\n  Committed idle plant    : ₹${committed.toFixed(2)} Cr` : ""}
++ DC fixed (open)         : ₹${s.fixed_dc_cost_cr.toFixed(2)} Cr
++ Material & handling     : ₹${s.handling_cost_cr.toFixed(2)} Cr
++ Freight: Supplier→Plant : ₹${s.inbound_freight_cr.toFixed(2)} Cr
++ Freight: Plant→DC       : ₹${s.transfer_freight_cr.toFixed(2)} Cr
++ Freight: DC→Customer    : ₹${s.delivery_freight_cr.toFixed(2)} Cr
+= Total annual cost       : ₹${totalCheck.toFixed(2)} Cr  (reported: ₹${s.total_cost_cr.toFixed(2)} Cr)</div>
+      <div class="work-grid">
+        <div>
+          <div class="section-head"><h2>Active constraints</h2></div>
+          <table><tbody>
+            <tr><td>Supplier capacity</td><td class="num">Σⱼ Qspᵢⱼ ≤ Capᵢ</td></tr>
+            <tr><td>Plant capacity & open switch</td><td class="num">Σₖ Qpdⱼₖ ≤ Capⱼ · Xⱼ</td></tr>
+            <tr><td>DC capacity & open switch</td><td class="num">Σₗ Qdcₖₗ ≤ Capₖ · Yₖ</td></tr>
+            <tr><td>Demand satisfaction</td><td class="num">Σₖ Qdcₖₗ ≥ Dₗ</td></tr>
+            <tr><td>Material conversion</td><td class="num">Σᵢ Qspᵢⱼ = 1.20 · Σₖ Qpdⱼₖ</td></tr>
+            <tr><td>DC flow balance</td><td class="num">Σⱼ Qpdⱼₖ = Σₗ Qdcₖₗ</td></tr>
+            <tr><td>Single-sourcing rule</td><td class="num">${s.single_sourcing ? "ON (1 DC per city)" : "OFF (split allowed)"}</td></tr>
+          </tbody></table>
+        </div>
+        <div>
+          <div class="section-head"><h2>Live flow-balance check</h2></div>
+          <table><thead><tr><th>Echelon</th><th class="num">Total units</th></tr></thead><tbody>
+            <tr><td>Supplier → Plant (raw material)</td><td class="num">${units(sumSup)}</td></tr>
+            <tr><td>Raw material ÷ 1.20 (conversion)</td><td class="num">${units(sumSup / 1.2)}</td></tr>
+            <tr><td>Plant → DC (finished pairs)</td><td class="num">${units(sumPd)}</td></tr>
+            <tr><td>DC → Customer (finished pairs)</td><td class="num">${units(sumDc)}</td></tr>
+            <tr><td><strong>Total city demand</strong></td><td class="num"><strong>${units(s.total_demand)}</strong></td></tr>
+          </tbody></table>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (activeMethod === "cog") {
+    const c = METHODS_DATA.center_of_gravity[cogMode];
+    let sumW = 0, sumLatW = 0, sumLonW = 0;
+    const rows = c.nodes.map(n => {
+      const lw = n.lat * n.weight, ow = n.lon * n.weight;
+      sumW += n.weight; sumLatW += lw; sumLonW += ow;
+      return `<tr><td>${n.city}</td><td class="num">${n.lat.toFixed(2)}</td><td class="num">${n.lon.toFixed(2)}</td><td class="num">${units(n.weight)}</td><td class="num">${units(lw)}</td><td class="num">${units(ow)}</td></tr>`;
+    }).join("");
+    el.innerHTML = `
+      <div class="eq-box">Center-of-Gravity Formula:
+  x̄ = Σ(latᵢ · Wᵢ) / ΣWᵢ = ${units(sumLatW)} / ${units(sumW)} = ${(sumLatW / sumW).toFixed(3)}°N
+  ȳ = Σ(lonᵢ · Wᵢ) / ΣWᵢ = ${units(sumLonW)} / ${units(sumW)} = ${(sumLonW / sumW).toFixed(3)}°E</div>
+      <div style="overflow-x:auto;">
+        <table><thead><tr><th>City</th><th class="num">Lat (°N)</th><th class="num">Lon (°E)</th><th class="num">Weight Wᵢ</th><th class="num">Lat × Wᵢ</th><th class="num">Lon × Wᵢ</th></tr></thead>
+        <tbody>${rows}
+          <tr><td><strong>Total</strong></td><td></td><td></td><td class="num"><strong>${units(sumW)}</strong></td><td class="num"><strong>${units(sumLatW)}</strong></td><td class="num"><strong>${units(sumLonW)}</strong></td></tr>
+        </tbody></table>
+      </div>`;
+    return;
+  }
+
+  if (activeMethod === "ld") {
+    const sel = METHODS_DATA.load_distance[ldCityIdx];
+    const sumDem = sel.spokes.reduce((a, sp) => a + sp.demand, 0);
+    const sumLd = sel.spokes.reduce((a, sp) => a + sp.ld, 0);
+    el.innerHTML = `
+      <div class="eq-box">Load-Distance Formula (distance = Haversine × 1.22 road factor):
+  LD(${sel.city}) = Σ(demandᵢ · dᵢ) = ${units(sumLd)} unit-km = ${(sumLd / 1e6).toFixed(2)} M unit-km
+  Weighted average distance = LD / Σdemand = ${units(sumLd)} / ${units(sumDem)} = ${(sumLd / sumDem).toFixed(1)} km</div>
+      <div style="overflow-x:auto;">
+        <table><thead><tr><th>Customer city</th><th class="num">Demand (pairs)</th><th class="num">Road km</th><th class="num">Demand × km</th></tr></thead>
+        <tbody>${sel.spokes.map(sp => `<tr><td>${sp.to}</td><td class="num">${units(sp.demand)}</td><td class="num">${sp.km.toFixed(1)}</td><td class="num">${units(sp.ld)}</td></tr>`).join("")}
+          <tr><td><strong>Total</strong></td><td class="num"><strong>${units(sumDem)}</strong></td><td class="num"><strong>avg ${(sumLd / sumDem).toFixed(1)}</strong></td><td class="num"><strong>${units(sumLd)}</strong></td></tr>
+        </tbody></table>
+      </div>`;
+    return;
+  }
+
+  if (activeMethod === "factor") {
+    const fr = METHODS_DATA.factor_rating;
+    const rawSum = fr.criteria.reduce((a, c) => a + factorWeights[c.key], 0) || 1;
+    const ranked = fr.sites.map(st => {
+      let score = 0;
+      fr.criteria.forEach(c => { score += (factorWeights[c.key] / rawSum) * st.scores[c.key]; });
+      return { city: st.city, score, raw: st.scores };
+    }).sort((a, b) => b.score - a.score);
+    const win = ranked[0];
+    let checkSum = 0;
+    const rows = fr.criteria.map(c => {
+      const w = factorWeights[c.key] / rawSum;
+      const contrib = w * win.raw[c.key];
+      checkSum += contrib;
+      return `<tr><td>${c.label}</td><td class="num">${win.raw[c.key].toFixed(1)}</td><td class="num">${(w * 100).toFixed(1)}%</td><td class="num">${contrib.toFixed(2)}</td></tr>`;
+    }).join("");
+    el.innerHTML = `
+      <div class="eq-box">Factor Rating Formula (normalized weights sum to 100%):
+  Score(${win.city}) = Σ(wⱼ · sⱼ) = ${checkSum.toFixed(2)} / 100</div>
+      <table><thead><tr><th>Criterion</th><th class="num">Site score (0–100)</th><th class="num">Normalized weight wⱼ</th><th class="num">wⱼ × sⱼ</th></tr></thead>
+      <tbody>${rows}
+        <tr><td><strong>Total for #1 site (${win.city})</strong></td><td></td><td class="num"><strong>100.0%</strong></td><td class="num"><strong>${checkSum.toFixed(2)}</strong></td></tr>
+      </tbody></table>`;
+    return;
+  }
+
+  if (activeMethod === "breakeven") {
+    const be = METHODS_DATA.breakeven;
+    const evalLines = be.options.map(o => {
+      const tot = o.fixed_cost_cr + (o.var_cost * beVolume) / 1e7;
+      return `  ${o.city.padEnd(11)}: ₹${o.fixed_cost_cr.toFixed(2)} Cr + (₹${o.var_cost.toFixed(2)} × ${units(beVolume)}) / 10⁷ = ₹${tot.toFixed(2)} Cr${beVolume > o.capacity ? "  [exceeds capacity]" : ""}`;
+    }).join("\n");
+    const crossRows = be.crossovers.map(x => {
+      const a = be.options.find(o => o.city === x.a);
+      const b = be.options.find(o => o.city === x.b);
+      const num = Math.round((b.fixed_cost_cr - a.fixed_cost_cr) * 1e7);
+      const den = (a.var_cost - b.var_cost);
+      return `<tr><td>${x.a} vs. ${x.b}</td><td class="num">(${b.fixed_cost_cr.toFixed(2)} − ${a.fixed_cost_cr.toFixed(2)}) × 10⁷ ÷ (${a.var_cost.toFixed(2)} − ${b.var_cost.toFixed(2)})</td><td class="num"><strong>${units(x.q)} pairs</strong></td></tr>`;
+    }).join("");
+    el.innerHTML = `
+      <div class="eq-box">Total Cost Line:  TC(Q) = Fixed Cost + Variable Cost × Q
+Evaluated at Q = ${units(beVolume)} pairs/year:
+${evalLines}</div>
+      <div class="section-head"><h2>Crossover derivation: Q* = (FC_B − FC_A) ÷ (VC_A − VC_B)</h2></div>
+      <table><thead><tr><th>Pair</th><th class="num">Substitution</th><th class="num">Indifference Q*</th></tr></thead>
+      <tbody>${crossRows || `<tr><td colspan="3">No positive crossover points.</td></tr>`}</tbody></table>`;
+    return;
+  }
+
+  if (activeMethod === "transport") {
+    const sel = METHODS_DATA.transportation_lp[lpIdx];
+    const d = DATA.direct_vs_network;
+    el.innerHTML = `
+      <div class="eq-box">Direct Transportation LP (HiGHS, no warehouses):
+Minimize Σ cᵢⱼ · xᵢⱼ   subject to   Σⱼ xᵢⱼ ≤ Capᵢ ,  Σᵢ xᵢⱼ ≥ Dⱼ ,  xᵢⱼ ≥ 0
+
+Cost breakdown for "${sel.name}":
+  Material & handling in : ₹${sel.inbound_cost_cr.toFixed(2)} Cr
++ Direct delivery freight: ₹${sel.shipping_cost_cr.toFixed(2)} Cr
++ Plant fixed cost       : ₹${sel.fixed_cost_cr.toFixed(2)} Cr
+= Total annual cost      : ₹${sel.total_cost_cr.toFixed(2)} Cr
+
+Warehouse break-even check:
+  Direct (${crore(d.direct_cr)}) vs. Warehouse network (${crore(d.network_cr)})
+  Assumed delivery rate = ₹${d.assumed_rate.toFixed(3)} / pair-km
+  Rate where warehouses win = ₹${d.rate_where_warehouses_win.toFixed(3)} / pair-km
+  Avg delivery distance: ${units(d.direct_avg_km)} km (direct) vs. ${units(d.network_avg_km)} km (with DCs)</div>`;
+  }
+}
+
+function render() { renderMethodBar(); VIEWS[activeMethod](); renderWorking(); }
+
+const wrap = $("visualWrap");
+const showTip = e => { const el = e.target.closest("[data-t]"); if (el) setInspector(el.dataset.t, el.dataset.a, el.dataset.b); else if (e.type !== "focusin") restInspector(); };
+["pointerover", "click", "focusin"].forEach(type => wrap.addEventListener(type, showTip));
+wrap.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") restInspector(); });
+NARROW.addEventListener("change", render);
+render();
+</script>
+</body>
+</html>

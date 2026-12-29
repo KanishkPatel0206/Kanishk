@@ -1,19 +1,237 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kanishk Patel | Robotics, Control & ML</title><meta name="description" content="Kanishk Patel: robotics, control, computer vision and machine learning projects.">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0a0a0f" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="favicon-light.svg" media="(prefers-color-scheme: light)"><link rel="icon" href="favicon-dark.svg" media="(prefers-color-scheme: dark)">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@400;500;600;900&family=JetBrains+Mono:wght@400&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css"></head><body data-page="home"><div id="intro"><svg viewBox="0 0 638 200" fill="none" stroke="currentColor" stroke-width="14.9" stroke-linecap="round" aria-hidden="true"><path d="M8.69214 166.553C36.2393 151.239 61.3409 131.548 89.8191 98.0295C109.203 75.1488 119.625 49.0228 120.122 31.0026C120.37 17.6036 113.836 7.43883 101.759 7.43883C88.3598 7.43883 79.9231 17.6036 74.7122 40.9363C69.005 66.5793 64.7866 96.0036 54.1166 190.356" pathLength="1"/><path d="M55.1624 181.135C60.6251 133.114 81.4118 98.0479 107.963 98.0479C123.844 98.0479 133.937 110.703 131.071 128.817C129.457 139.487 127.587 150.405 125.408 163.06C122.869 178.941 130.128 191.348 152.122 191.348C184.197 191.348 219.189 173.523 237.097 145.915C243.198 136.509 245.68 128.073 245.928 119.884C246.176 104.996 237.739 93.8296 222.851 93.8296C203.992 93.8296 189.6 115.17 189.6 142.465C189.6 171.745 205.481 192.341 239.208 192.341C285.066 192.341 335.86 137.292 359.199 75.8585C365.788 58.513 368.26 42.4065 368.26 31.1512C368.26 17.8057 364.042 7.55823 352.131 7.55823C340.469 7.55823 332.777 16.6141 325.829 30.9129C317.688 47.4967 311.667 71.4162 309.203 98.4549C303 166.301 316.896 191.348 349.936 191.348C390 191.348 434.542 135.534 457.286 75.6686C463.803 58.513 466.275 42.4065 466.275 31.1512C466.275 17.8057 462.057 7.55823 450.146 7.55823C438.484 7.55823 430.792 16.6141 423.844 30.9129C415.703 47.4967 409.682 71.4162 407.218 98.4549C401.015 166.301 414.911 191.348 444.416 191.348C473.874 191.348 489.877 165.67 499.471 138.402C508.955 111.447 520.618 94.8221 544.935 94.8221C565.035 94.8221 580.916 109.71 580.916 137.75C580.916 168.768 560.792 192.093 535.362 192.341C512.984 192.589 498.285 174.475 499.774 147.179C501.511 116.907 519.873 94.8221 543.943 94.8221C557.839 94.8221 569.51 100.999 578.682 107.725C603.549 125.866 622.709 114.656 630.047 96.7186" pathLength="1"/></svg></div><nav><div class="wrap"><a class="sig" href="index.html" id="navName"></a>
-<ul><li><a href="index.html#about">About</a></li><li><a href="index.html#work">Work</a></li><li><a href="index.html#skills">Skills</a></li><li><a href="index.html#education">Education</a></li><li><a href="contact.html">Contact</a></li></ul>
-<button id="theme" aria-label="Toggle light and dark theme">◐</button></div></nav>
-<header class="hero"><div class="dots"></div><div class="beam l"></div><div class="beam r"></div>
-<div class="hwrap"><div class="top"><p class="note" id="hi"></p><a class="gh" id="gh" target="_blank" rel="noopener" aria-label="GitHub"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a></div>
-<h1 class="big" id="headline"></h1>
-<div class="foot"><i></i><span class="loc" id="loc"></span><a class="pill" href="#work" aria-label="See my work"><span>See my work</span><b>↘</b></a></div></div></header>
-<a class="tab" href="contact.html" id="availText">Available for opportunities</a>
-<main><section id="about"><div class="wrap"><h2>About me</h2><div class="about"><div id="bio"></div><div><h3 class="sub">Right now</h3><ul class="now" id="now"></ul></div></div></div></section>
-<section id="work"><div class="wrap"><h2>Selected work</h2><div id="projects"></div></div></section>
-<section id="skills"><div class="wrap"><h2>Tools I use</h2><div class="chips" id="skillGrid"></div></div></section>
-<section id="education"><div class="wrap"><h2>Education</h2><div class="tl" id="timeline"></div></div></section></main>
-<footer><div class="wrap mono" id="foot"></div></footer><script src="data.js"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanishk Patel | Supply Chain Analytics, Optimization &amp; Automation</title>
+  <meta name="description" content="Portfolio of Kanishk Patel (IIT Tirupati Mechanical Engineering &amp; IIT Madras BS Data Science) — supply chain network design, procurement optimization, working-capital benchmarks, and warehouse automation.">
+  <link rel="icon" href="favicon-light.svg" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="favicon-dark.svg" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="sig" href="#top">
+        <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M10 7v18M10 16l12 8"/><g class="a2"><path d="M10 16l12-8"/><circle cx="22" cy="8" r="2.6" fill="currentColor"/></g>
+          <circle cx="10" cy="16" r="3" fill="currentColor"/><circle cx="22" cy="24" r="2.6" fill="currentColor"/>
+        </svg>
+        Kanishk Patel
+      </a>
+      <nav>
+        <a href="#work">Work</a>
+        <a href="#inter-iit">Inter IIT</a>
+        <a href="#about">About</a>
+        <a href="assets/Kanishk_Patel_Supply_Chain_CV.pdf" target="_blank" rel="noopener">CV</a>
+        <button id="themeBtn" type="button" aria-label="Toggle light and dark theme">&#9680;</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="dots" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="live-line">
+            <span class="dot"></span>
+            <span class="mono" id="clock">TIRUPATI, IN</span>
+          </div>
+          <div><span class="avail-badge mono">Open to Summer / Off-Cycle Supply Chain, Planning &amp; Operations Internships</span></div>
+          <h1>Supply Chain Analytics, <em>Optimization &amp; Automation</em></h1>
+          <p class="lead">
+            Mechanical Engineering at <strong>IIT Tirupati</strong> and BS Data Science at <strong>IIT Madras</strong>.
+            I build network design models, procurement decision tools, working-capital benchmarks, and warehouse automation systems backed by reproducible code and tests.
+          </p>
+          <div class="cta-row">
+            <a class="btn-solid" href="assets/Kanishk_Patel_Supply_Chain_CV.pdf" target="_blank" rel="noopener">Download CV (PDF)</a>
+            <a class="pill" href="#work"><span>See selected work</span><b>&#8600;</b></a>
+          </div>
+          <div class="social-row mono">
+            <a href="https://www.linkedin.com/in/kanishk-patel-011338387/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://github.com/KanishkPatel0206" target="_blank" rel="noopener">GitHub</a>
+            <a href="mailto:kanishknp02@gmail.com">kanishknp02@gmail.com</a>
+          </div>
+        </div>
+
+        <figure class="portrait">
+          <img src="assets/profile-portrait.jpg" alt="Kanishk Patel formal portrait in blazer and tie">
+          <figcaption>
+            <strong>Kanishk Patel</strong>
+            <span class="mono">IIT Tirupati &middot; IIT Madras</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="mono accent">01 / Network Design &amp; Procurement</span>
+          <h2>Optimization Models &amp; Decision Workbench</h2>
+          <p>Exact mathematical programming, SQL diagnostics, and multi-criteria procurement tooling verified with automated tests and worked examples.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="media light contain"><img src="assets/network-map-baseline.png" alt="India 3-echelon facility location and network design baseline map"></div>
+            <div class="card-body">
+              <div class="meta mono">Python &middot; SciPy HiGHS MILP &middot; SQLite/SQL &middot; 200-Run Robustness</div>
+              <h3>India Multi-Echelon Facility Location &amp; Network Design</h3>
+              <p>Exact 3-echelon MILP selecting plants and DCs across 12 Indian cities (8 suppliers, 3 plants, 11 DCs). Baseline <strong>&#8377;25.97 Cr/yr</strong> cuts avg last-mile from 1,323 km to <strong>310 km</strong>; 200 &plusmn;20% Monte Carlo runs pick <strong>Howrah (78%)</strong> over Cuttack (18%). <em>Assumed costs/capacities; real city coords &amp; 2011 census demand shares; 18/18 tests.</em></p>
+              <div class="link-row">
+                <a class="link" href="demos/facility-location/index.html" target="_blank" rel="noopener">Try interactive atlas &#8599;</a>
+                <a class="link" href="https://github.com/KanishkPatel0206/facility-location-network-design" target="_blank" rel="noopener">View on GitHub &#8599;</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="media light contain"><img src="assets/suite-launcher.png" alt="Supply Chain Decision Suite unified launcher"></div>
+            <div class="card-body">
+              <div class="meta mono">Python &middot; SciPy (HiGHS) &middot; Pandas &middot; 5 Modules</div>
+              <h3>Supply Chain Decision &amp; Procurement Suite</h3>
+              <p>Five desktop procurement tools launched from one workbench: <strong>Reliability Diagnostics (Pareto 80/20)</strong>, <strong>AHP (<code>CR &lt; 0.10</code>)</strong>, <strong>ANP (<code>W&infin;</code>)</strong>, <strong>DEA (CCR/BCC)</strong>, and <strong>MOMP / Goal Programming LP</strong> with Excel export and 7/7 tests.</p>
+              <div class="link-row">
+                <a class="link" href="https://github.com/KanishkPatel0206/supply-chain-decision-suite" target="_blank" rel="noopener">View on GitHub &#8599;</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="sec-head spaced">
+          <span class="mono accent">02 / Diagnostics &amp; Industry Benchmarks</span>
+          <h2>Supplier Reliability &amp; Working-Capital Analysis</h2>
+          <p>Bottleneck diagnostics on public shipment data and reconciled working-capital comparisons from FY2024&ndash;25 standalone annual reports.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="media light contain"><img src="assets/scm-scorecard.png" alt="Supplier reliability scorecard Tier A to Tier C"></div>
+            <div class="card-body">
+              <div class="meta mono">Kaggle Data &middot; 100 SKUs &middot; 777 POs</div>
+              <h3>Supplier Reliability &amp; Pareto 80/20 Diagnostics</h3>
+              <p>Identified top <strong>27 SKUs driving ~80% of 551 delay days</strong> (<code>46.0% OTD</code>), tiered vendors from <strong>Supplier 1 (<code>83.7</code>, Tier A)</strong> to <strong>Supplier 5 (<code>37.4</code>, Tier C)</strong>, and flagged <strong>Sea mode (<code>+4.24 days</code> variance)</strong> &amp; Route B. <em>Treats <code>Lead times</code> as promised and <code>Lead time</code> as actual.</em></p>
+              <div class="link-row">
+                <a class="link" href="https://github.com/KanishkPatel0206/supply-chain-decision-suite/tree/main/tools/supplier-reliability-analyzer" target="_blank" rel="noopener">View module on GitHub &#8599;</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="media light contain"><img src="assets/maruti_hyundai_c2c.png" alt="Maruti Suzuki vs Hyundai India Cash-to-Cash decomposition"></div>
+            <div class="card-body">
+              <div class="meta mono">FY2024&ndash;25 Standalone Reports &middot; Python Reconciled</div>
+              <h3>Maruti Suzuki vs. Hyundai India &mdash; SCM KPIs</h3>
+              <p>Reconciled working-capital benchmark from standalone annual reports: negative <strong>C2C cycles (&minus;3.58 vs. &minus;1.97 wks)</strong>, Maruti leading inventory turns (<strong>21.46&times;</strong>) &amp; margin (<strong>9.19%</strong>), Hyundai leading collections (<strong>30.18&times;</strong>), PPET (<strong>10.91&times;</strong>), and ROE (<strong>42.16%</strong>).</p>
+              <div class="link-row">
+                <a class="link" href="https://github.com/KanishkPatel0206/supply-chain-case-studies" target="_blank" rel="noopener">View on GitHub &#8599;</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="sec-head spaced">
+          <span class="mono accent">03 / Warehouse Automation</span>
+          <h2>Intralogistics Simulation &amp; Perception</h2>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <div class="media light"><img src="assets/agv-warehouse-iso.png" alt="3D PyBullet Warehouse AGV simulation"></div>
+            <div class="card-body">
+              <div class="meta mono">PyBullet &middot; A* Search &middot; 1,000 Layouts</div>
+              <h3>Warehouse AGV A* Route Planning</h3>
+              <p>40&times;40 (20&times;20 m) warehouse with procedural shelves. Benchmarked on 1,000 random layouts: route found in <strong>96.5%</strong> (shelves block every route in the rest), <strong>about 1 ms median plan time</strong>, <strong>1.004&times; detour ratio</strong>.</p>
+              <div class="link-row">
+                <a class="link" href="https://github.com/KanishkPatel0206/PyBullet_PathPlanning" target="_blank" rel="noopener">View on GitHub &#8599;</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="media"><video src="assets/swarm-nav-detection-v3.mp4" autoplay loop muted playsinline controls style="width:100%;height:260px;object-fit:cover;display:block;"></video></div>
+            <div class="card-body">
+              <div class="meta mono">ROS 2 Humble &middot; YOLOv8 &middot; LiDAR</div>
+              <h3>Multi-Robot Warehouse Semantic Mapping (<code>swarm_nav</code>)</h3>
+              <p>Two-robot warehouse semantic mapping combining YOLOv8 detection, LiDAR ranging with size verification, 2-sighting confirmation, and shared world-frame fusion (6 objects mapped 0.03&ndash;0.31 m from ground truth, 0 false marks).</p>
+              <div class="link-row">
+                <a class="link" href="https://github.com/KanishkPatel0206/Multi-Robot-Warehouse-Exploration---Semantic-Mapping--swarm_nav-" target="_blank" rel="noopener">View on GitHub &#8599;</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section band" id="inter-iit">
+      <div class="wrap inter-grid">
+        <div>
+          <span class="mono accent">Competition Highlight</span>
+          <h2>Inter IIT &times; xTerra Robotics Challenge</h2>
+          <p>
+            Served as the <strong>primary RL trainer and systems optimizer</strong> on the <strong>DHAV-Hy 16-DoF wheeled quadruped</strong>
+            (12 leg joints + 4 driven wheels). Trained PPO policies in <strong>MuJoCo-Warp / mjlab / rsl_rl</strong>, rapidly filtered
+            candidate approaches, and optimized senior teammates&rsquo; reward, curriculum, and control designs.
+          </p>
+        </div>
+        <div class="stats-2x2">
+          <div><strong>16-DoF</strong><span class="mono">Wheeled quadruped</span></div>
+          <div><strong>rsl_rl</strong><span class="mono">PPO training stack</span></div>
+          <div><strong>MuJoCo-Warp</strong><span class="mono">Physics sim</span></div>
+          <div><strong>Lead RL</strong><span class="mono">Trainer &amp; optimizer</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="wrap grid-3">
+        <div class="info-col">
+          <h3>Education</h3>
+          <p><strong>IIT Tirupati</strong><br>B.Tech. Mechanical Engineering (2024&ndash;2028)</p>
+          <p class="mt"><strong>IIT Madras (Online)</strong><br>BS Data Science &amp; Applications<br><em>Foundation level completed</em></p>
+        </div>
+        <div class="info-col">
+          <h3>Skills &amp; Methods</h3>
+          <div class="chips">
+            <span>MILP Network Design</span><span>SQL (SQLite)</span><span>AHP / ANP</span><span>DEA (HiGHS)</span>
+            <span>MOMP LP</span><span>Pareto 80/20</span><span>Working Capital / C2C</span><span>Python</span>
+            <span>Pandas</span><span>SciPy</span><span>Excel</span><span>PyBullet</span>
+            <span>ROS 2</span><span>YOLOv8</span><span>MATLAB</span>
+          </div>
+        </div>
+        <div class="info-col">
+          <h3>Leadership &amp; Next</h3>
+          <p><strong>Core Member</strong>, Techmanics (Autonomous Systems Club), IIT Tirupati.</p>
+          <p class="mt">Next focus: upcoming Industrial Operations Research &amp; Project Management coursework, plus Power BI / Tableau and multi-table SQL supply chain dashboards.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap foot-in mono">
+      <span>IIT Tirupati &middot; IIT Madras &middot; &copy; 2026 Kanishk Patel</span>
+      <span><a href="mailto:kanishknp02@gmail.com">Email</a> &middot; <a href="https://www.linkedin.com/in/kanishk-patel-011338387/" target="_blank" rel="noopener">LinkedIn</a> &middot; <a href="https://github.com/KanishkPatel0206" target="_blank" rel="noopener">GitHub</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const btn = document.getElementById("themeBtn");
+    btn.onclick = () => {
+      const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+      root.dataset.theme = dark ? "light" : "dark";
+    };
+    const clk = () => {
+      document.getElementById("clock").textContent =
+        "TIRUPATI, IN — " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }).toUpperCase() + " IST";
+    };
+    clk(); setInterval(clk, 30000);
+  </script>
+</body>
+</html>
